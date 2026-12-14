@@ -1,0 +1,79 @@
+# Evidence for the upper bound
+
+Section 8 and Table 4 compare the two C++ searches across operating systems. The third search uses a separate C implementation. All runs were conducted within this project. They share the coloring argument of Lemma 2. An outside replication and a formal certificate for the full search remain open.
+
+## Identify the inputs
+
+The [macOS log](../logs/release.txt) records Apple Clang 16 on arm64. The [Linux log](linux.log) records GCC 12.2.0 and Python 3.12.16 in a Debian 12 container on an arm64 Linux VM on the same Mac. Each search used six threads. Search times in Table 4 exclude graph construction. The Linux harness took 1,781 seconds including compilation and controls.
+
+The Linux rerun used the unmodified archive `binary-edit-12-5-1.0.0-rc1.zip`, SHA-256 `8768e8a8d02833ef3d7bd5696134198ce8a45733d9a624c1599c1909a13ecb77`. The transcript records the archive digest, all 39 file checks before execution and a final integrity check. The [original manifest](rc1-SHA256SUMS) allows comparison with this version. The only changed files from that list are the README, citation, packaging script, manuscript, PDF and renderer. This directory is new. The C program ran separately on macOS.
+
+## Compare the logs or rerun the searches
+
+Run these commands from the top of the extracted archive. The first two check existing files and summaries only. The final command rebuilds both C++ programs and repeats the full computation on a machine with GNU g++.
+
+```sh
+sha256sum -c SHA256SUMS   # On macOS use shasum -a 256 -c SHA256SUMS
+python3 -B verification/check_logs.py
+ulimit -c 0
+CXX=g++ python3 -Bu reproduce.py --full --threads 6
+```
+
+Require a successful exit and the line `PASS fresh prefix and suffix searches both exclude 17`. The fresh section starts at `Starting fresh exhaustive runs`. Both passes must use stride 1 and offset 0. The prefix search has 404,987 jobs, the suffix search 1,487 roots. Their nine-word totals agree under reversal. The four prefix rows are below. The pool in each row consists of words starting with 1 compatible with the chosen group.
+
+| Group size | Groups | Pools large enough | Sum of pool sizes | Groups with a completion |
+|---:|---:|---:|---:|---:|
+| 9 | 2,154,217,740 | 2,133,880,827 | 71,798,616,772 | 0 |
+| 10 | 9,619,828 | 8,524,536 | 159,214,011 | 0 |
+| 11 | 7,064 | 4,137 | 55,404 | 0 |
+| 12 | 0 | 0 | 0 | 0 |
+
+## Separate search in C
+
+The [C source](indep12.c) and [original log](run17.log) accompany the note unchanged. The source comment referring to `../binary-edit` describes the original project layout. This program compiles without the C++ sources.
+
+For a hypothetical 17-word code, take the largest size *a* among the two first-bit classes and the two last-bit classes. These four classes overlap. Reversal and complementation preserve distance and permute the classes, so a class attaining *a* can be placed first-bit 0. Then *a* is at least nine and neither last-bit class can exceed *a*. The program tries each *a* separately, choosing *a* mutually compatible words starting with 0 and seeking 17 − *a* further words starting with 1. It stops when there is no group at all of size 12.
+
+The counts of groups, pool sizes and sufficiently large pools precede the last-bit constraints. They agree directly with the table. The C program then applies the limits on the last-bit counts. If the remaining allowances are *c₀* and *c₁* and the pool contains *p₀* and *p₁* words of each ending, it can supply at most min(*c₀*, *p₀*) + min(*c₁*, *p₁*) words. The C completion count tests the restricted problem. Its zero total suffices because every hypothetical code has a normalized representative satisfying the limits.
+
+```sh
+work=$(mktemp -d)
+cc -O3 -pthread -DN=12 verification/indep12.c -o "$work/indep12"
+"$work/indep12" selftest
+"$work/indep12" check < code16.txt
+"$work/indep12" complete 16 < code16.txt
+"$work/indep12" complete 17 < code16.txt
+"$work/indep12" run 17 8
+```
+
+The controls should report zero distance-identity failures, minimum distance five and a completion for 16 only. The two `complete` commands fix the entire first-bit-0 class and impose the last-bit limits. The [Lean case](../lean/README.md) instead allows arbitrary additional words. For the full C search, check all four rows, absence of any witness, and the final line `RESULT: no code of size 17 (all class sizes covered)`. The program can also exit normally on a positive result. The archived run used Apple Clang 16 and eight threads.
+
+## Supplementary controls for Section 9
+
+The [size-16 log](prefix16.log) records a six-thread run on the same Apple M2. Omitting the `all` argument makes the unchanged prefix solver test exactly nine starting-zero words with seven starting-one words. All 404,987 jobs ran. Of 2,154,217,740 groups, 2,142,012,697 had at least seven candidates and **2,909** admitted a compatible seven-set. The sum of pool sizes is 71,798,616,772. Each successful group counts once.
+
+The [first code printed](prefix16-witness.txt) can vary with thread scheduling. Table 1 reproduces the [earlier pilot witness](../code16.txt) from the sampled search `pilot 9 16 4 100 73`, which used a different job order. Both examples attain the known lower bound.
+
+The [extra log](controls.log) combines standard output from the four tests below. The C++ graph builder writes its conflict count to standard error. To check these records and the witness, run `python3 -B verification/check_extra.py`. To regenerate results, use Python 3.10 or later, a C++17 compiler and a POSIX shell in the extracted archive root.
+
+```sh
+set -eu
+ulimit -c 0
+work=$(mktemp -d)
+c++ -O3 -std=c++17 -pthread search.cpp -o "$work/search"
+"$work/search" 9 16 6 1 0 > "$work/code.txt" 2> "$work/counts.txt"
+python3 -B check.py 16 < "$work/code.txt"
+cat "$work/counts.txt"
+c++ -O3 -std=c++17 -pthread verification/plain.cpp -o "$work/plain"
+python3 -B verification/short.py > "$work/controls.log"
+python3 -B verification/partitions.py >> "$work/controls.log"
+"$work/plain" >> "$work/controls.log"
+python3 -B verification/test_pruning.py >> "$work/controls.log"
+diff -u verification/controls.log "$work/controls.log"
+```
+
+- [Short lengths](short.py) builds each graph at lengths 8, 9 and 10 by dynamic programming. It checks cliques in increasing vertex order, pruning only by the number of remaining vertices.
+- [Partition counts](partitions.py) uses every pair of 11-bit words to reconstruct both orders and count the first and second choices. It checks task creation. It cannot observe the execution of individual tasks in past runs.
+- [Direct comparison](plain.cpp) fixes the initial two Table 1 words. It enumerates all 5,822,777 nine-sets containing them in the zero-prefix class by taking the remaining seven in increasing order. It uses the original distance function and checks every reversed adjacency against the separately built suffix graph. Each group gives the actual prefix completion routine an opposite-class pool. The suffix routine receives the full common neighborhood after reversal, including both endings, independently of the deletions along a suffix branch.
+- For each pool a direct recursion tries increasing sequences until it finds the requested size or exhausts the candidates. Both solver answers are checked individually at sizes seven and eight. The 23,291,108 answers agreed. For each choice of pool, 47 groups admit seven extra words and none admits eight. The test covers one specified family. The remaining groups still rely on the exhaustive programs.
+- [Fault test](test_pruning.py) checks the original routines on the first nine Table 1 words, then compiles two temporary variants. Each sets aside one extra color in one routine. Both must fail on the known positive input at the expected routine. The altered copies are never used for a reported search.

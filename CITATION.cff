@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the research note and identify the software version used for reproduction."
+type: software
+title: "A sharp bound for binary length-12 codes correcting two edits"
+authors:
+  - family-names: "kter1"
+version: "1.0.0"
+license: MIT
+abstract: "Verification software for the computer-assisted determination of E₂(12,5). Two exhaustive C++ searches exclude size 17. A separate C implementation agrees. Lean checks the lower bound, supporting results and one fixed-nine case."
+keywords:
+  - coding theory
+  - Levenshtein distance
+  - error-correcting codes
+  - maximum clique
+  - Lean
+preferred-citation:
+  type: report
+  authors:
+    - family-names: "kter1"
+  title: "A sharp bound for binary length-12 codes correcting two edits"
+  version: "1.0.0"
+  year: 2026
+  license: CC-BY-4.0
+  notes: "Research note and accompanying reproducibility archive. The general upper bound is computational."
