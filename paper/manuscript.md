@@ -2,7 +2,7 @@
 
 *kter1*
 
-Version 1.0.0  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Version 1.0.1  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 > **Abstract.** The maximum size of a binary length-12 code with minimum Levenshtein distance five is 16. The lower bound was known. We improve the tabulated upper bound from 18 to 16 by excluding a code of size 17. One exhaustive search enumerates majority classes by first bit. A second selects nine words with the same last bit and allows either last bit for the remaining eight. For each search, the counts agreed across macOS with Clang and Linux with GCC. Lean checks the construction and parts of the argument. The general upper bound rests on computation.
 
@@ -192,7 +192,7 @@ On **5,822,777** such groups the two routines agreed with all 23,291,108 individ
 
 **Other controls.** Direct enumeration without coloring finds sizes 4, 5 and 8 at lengths 8, 9 and 10 and excludes the next size in each case [2]. Eight synthetic graphs use 24 active vertices in each half, testing positive and negative cases for each split from 9 + 8 through 12 + 5. One and six threads give 28 comparisons with direct enumeration. In place of the prefix decision for 12 + 5, two separate single-thread tests require the abort signal and diagnostic. Six smaller fixtures test both recursions directly.
 
-**Separate C search.** Of the four overlapping half-classes given by the first and last bits, take a largest one. Reversal and complementation can make this the class starting with zero. If its size is *k*, each last-bit class has size at most *k*. A C program imposed these limits for *k* = 9, 10 and 11 and found no completion. It found no first class of size 12. All three programs use Lemma 2. A common logical error remains possible. See the verification directory for complete commands and logs.
+**Separate C search.** Reversal and complementation can send a largest first- or last-bit class to the class starting with zero. If its size is *k*, each last-bit class has size at most *k*. The C search imposed these limits and found no completion for *k* = 9, 10 or 11, and no first class of size 12. After adding input and job-count checks, we reran the search with eight workers. Every count in all four rows matched the original run, including the node counts. All three programs rely on Lemma 2 and could share a logical error.
 
 ### Replaying the full prefix control and the direct comparison from the archive root
 
@@ -216,13 +216,14 @@ theorem fixed_nine_bound (s : List Word) (hs : valid s)
 
 Seven independent sets cover 53 candidates. Short edit paths exclude every other additional word. The verifier replays five modules and checks the named theorems’ axiom lists against propext, Classical.choice and Quot.sound. The proofs use neither admitted steps nor native evaluation. The general theorem *upper_of_tree* still requires a complete refutation tree. No such tree is supplied.
 
-**Source identification.** Use the accompanying binary-edit-12-5 archive or Git tag v1.0.0. The first line below identifies the Git commit containing the computation. The five SHA-256 digests identify the macOS C++, Linux C++, macOS C, full 9 + 7 and supplementary control logs in that order.
+**Source identification.** The archive corresponds to Git tag v1.0.1. The first line identifies the commit containing the computations. The six SHA-256 digests identify the logs for macOS C++, Linux C++, original C, revised C, the full 9 + 7 pass and the supplementary controls, in order.
 
 ```
-1a19a635e111b523b122c89436e071774cea3772
+bc0a60ae7c444757f0a8aacf7cc976acf2fa219a
 9a45aa9ddedb0c84ccbad07df052c7b57b08ea00f672f329b1b6bacdc892a523
 b009c92fdd3a2a50bd3273065e2371e669ca01c9be0d86dfe1050ad0d8968615
 09e4255e69e00f53ee28a9924779e9c84c77610efe56ab74f1888c14bb40d83d
+5f77cedb1ce21081241fc5ce9a2c57fbadc2daf354bd9b17457a87b297137c5b
 8b51904fd65cade8351139e90e9582008be746ed36df1c9f82f37409ba9ea83c
 a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
 ```

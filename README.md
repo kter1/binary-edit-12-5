@@ -79,7 +79,7 @@ The harness checks archived logs first, including rejection of deliberately corr
 
 Table 4 of the note compares the [macOS run](logs/release.txt) with a [Linux run](verification/linux.log) of the same two C++ programs, rebuilt with GCC 12.2.0 in a local virtual machine on the same computer. The Linux input was version 1.0.0-rc1. The solver sources, harness, tests, word file and Lean files are unchanged in this version. Both runs excluded 17 and agreed on every count in Tables 2 and 3.
 
-A [separate C program](verification/indep12.c) on macOS searched each possible largest class size in turn. It reproduced the prefix group counts and found no completion. All three programs use the same coloring principle. See the [verification supplement](verification/README.md) for the reduction, provenance, controls and rerun instructions. To compare the recorded results without running any search, use `python3 -B verification/check_logs.py`.
+A [separate C program](verification/indep12.c) on macOS reproduced the prefix group counts and found no completion. Version 1.0.1 checks its inputs and the number of jobs completed before reporting an exclusion. The [full rerun with eight workers](verification/run17-1.0.1.log) matched the [original run](verification/run17.log) on every count, including search nodes and jobs. Use `python3 -B verification/test_indep12.py` for a short test with a C compiler. All three programs use the same coloring principle. See the [verification supplement](verification/README.md) for the reduction, provenance, controls and rerun instructions. To compare the recorded results without running any search, use `python3 -B verification/check_logs.py`.
 
 The [extended Lean log](logs/lean-example.txt) records the five-module check including one concrete refutation. The [solver experiments](benchmark/README.md) document the unsplit 4,096-vertex graph, resource limits, four nested completion cases and certificate tests. Neither full third-party trial supplied an upper bound.
 
@@ -101,7 +101,7 @@ The author selected the research goal and requested critical review and addition
 
 ## Citation and reuse
 
-kter1 (2026). *A sharp bound for binary length-12 codes correcting two edits*. Research note and verification software, version 1.0.0. See [CITATION.cff](CITATION.cff) and the [version history](CHANGELOG.md).
+kter1 (2026). *A sharp bound for binary length-12 codes correcting two edits*. Research note and verification software, version 1.0.1. See [CITATION.cff](CITATION.cff) and the [version history](CHANGELOG.md).
 
 The software and Lean files use the MIT license. The note and original documentation and evidence use CC BY 4.0. See [license scope and texts](LICENSE.md).
 

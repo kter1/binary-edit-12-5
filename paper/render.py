@@ -108,7 +108,7 @@ def table(y,lines):
 
 def page(n,src,body,lead,gap):
     text(X,756,'CODING THEORY     /     RESEARCH NOTE','SansB',8.5,TEAL)
-    text(X+W,756,'1.0.0     /     14 DECEMBER 2026','SansB',8.5,MUTED,'right')
+    text(X+W,756,'1.0.1     /     14 DECEMBER 2026','SansB',8.5,MUTED,'right')
     rule(746,TEAL,1)
     rule(43)
     text(X,28,'Binary length-12 codes correcting two edits','Sans',8.8,MUTED)
