@@ -2,9 +2,9 @@
 
 *kter1*
 
-Version 1.0.1  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Version 1.0.2  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-> **Abstract.** The maximum size of a binary length-12 code with minimum Levenshtein distance five is 16. The lower bound was known. We improve the tabulated upper bound from 18 to 16 by excluding a code of size 17. One exhaustive search enumerates majority classes by first bit. A second selects nine words with the same last bit and allows either last bit for the remaining eight. For each search, the counts agreed across macOS with Clang and Linux with GCC. Lean checks the construction and parts of the argument. The general upper bound rests on computation.
+> **Abstract.** The maximum size of a binary length-12 code with minimum Levenshtein distance five is 16. A code of size 16 was known. We lower the tabulated upper bound from 18 to 16 by excluding a code of size 17. One search enumerates majority classes by first bit. A second selects nine words with the same last bit and allows either last bit for the remaining eight. Each search gave the same counts with Clang on macOS and GCC in a Linux virtual machine on the same Mac. Lean verifies the construction and parts of the argument. The general upper bound rests on computation.
 
 ## 1. Problem and prior bounds
 
@@ -60,7 +60,7 @@ HasClique(P, r)
     return false
 ```
 
-Here *N*(*v*) is the open neighborhood in *G*. Leftover(*P*, *r*) colors the compatibility graph on a copy of *P*. To form a color, scan the uncolored vertices in increasing rank, adding a vertex if it has no neighbor already in that color. Remove that color from the copy and repeat up to *r* − 1 times. Return the uncolored vertices in the order specified in §8. All colors set aside stay available in *P* below the branch. Lemma 2 and induction on *r* prove the decision test.
+Here *N*(*v*) is the open neighborhood of *v*. To form one color, scan the uncolored vertices in increasing rank and accept each vertex with no neighbor already in this color. The selected vertices form an independent set. The two searches use different branch orders (§8). Both set aside the first *r* − 1 colors, or all colors if fewer exist, only when forming *L*. Those vertices remain in *P* for recursion. Lemma 2 and induction on *r* prove the decision test.
 
 ---
 
@@ -78,7 +78,7 @@ Visit(A, P, Q)
     if k = 12: abort the run as inconclusive
     if k >= 9:
         record A and the result of HasClique(copy of Q, 17 - k)
-    L = Leftover(P, 9 - k) if k < 9, otherwise all of P in order
+    L = Leftover(P, max(1, 9 - k))
     for v in L:
         delete v from P
         Visit(A with v added, P intersect N(v), Q intersect N(v))
@@ -141,17 +141,27 @@ Both predicates agree on all 8,386,560 unordered pairs of distinct words, with 3
 
 ## 8. Reproducing the searches
 
-**Prefix order.** Read a word as an unsigned integer, most significant bit first. Index both halves by the remaining 11 bits. Sort these indices by decreasing degree within P₀, breaking ties by increasing integer. Apply this permutation to both axes of both matrices. The row for *x* in the cross matrix records the neighbors of 0*x* among words 1*y*. Within either half, use the common matrix of §5.
+**Prefix ranks.** Read the last 11 bits as an unsigned integer, most significant bit first. Sort by decreasing degree in P₀, breaking ties by increasing integer. Use this ranking in both halves and on both axes of both matrices. Row *x* of the cross matrix records the neighbors of 0*x* among words 1*y*.
 
-For Leftover, continue the greedy coloring of §4 to exhaustion. Concatenate the color classes in order of creation and their members in order of selection. Visit this list backwards, stopping before the first *r* − 1 colors. When *r* ≤ 1 the entire list can branch. Use the same rule in the completion routine.
+**Suffix ranks.** Repeatedly remove a vertex of minimum current degree from the graph on *Z*, breaking ties by least original word. Rank *Z* in reverse removal order, then append the bitwise complements in the same order. Each solver uses its own ranking in both the group and completion searches.
 
-**Suffix order.** In the compatibility graph on *Z*, repeatedly remove a vertex of minimum current degree, breaking ties by the least original word. Rank the zero-ending words in reverse removal order. Append their bitwise complements in corresponding order. In both stages discard the first *r* − 1 colors from the branching list only, then visit all remaining vertices in decreasing rank.
+**Branch order.** TakeColor removes one color from *U* by the increasing-rank scan in §4 and returns its vertices in selection order. The prefix search reverses the list formed by concatenating the remaining colors. The suffix search uses decreasing rank directly.
 
-**Parallel coverage.** The prefix program has 1,439 first choices and builds 404,987 jobs by the first two choices. For each first vertex it saves the candidates left after earlier first choices and intersection with its neighborhood. To start a job each worker deletes every preceding second choice for this first vertex, even if assigned elsewhere, then deletes the selected vertex and intersects with its neighborhood. The suffix program saves the mask after preceding root deletions and deletion of the root itself.
+```
+Leftover(P, r)
+    U = copy of P
+    repeat up to r - 1 times while U is nonempty: TakeColor(U)
+    if suffix search: return U in decreasing rank
+    L = empty list
+    while U is nonempty: append the entries of TakeColor(U) to L
+    return reverse(L)
+```
 
-With stride 1 and offset 0, workers take consecutive job indices from an atomic counter. Each program joins every worker before summing 64-bit counts. The harness rejects nonzero exits, missing summaries and count mismatches. A size-12 abort terminates the process. Progress lines record starts. There is no separate per-job completion certificate. A Python reconstruction from the 11-bit distance graph recovered both partition sizes.
+**Parallel coverage.** The first two prefix choices define a job. For each first vertex, save its neighbors after deleting earlier first choices. The worker deletes all preceding second choices for that vertex, even those assigned elsewhere, then deletes its own choice and intersects with its neighborhood. Each suffix task saves the mask after deletion of earlier roots and its own root.
 
-**Implementation.** The C++ programs use fixed arrays of 32 or 64 unsigned 64-bit blocks per set. Intersections and coloring use local bit masks without heap allocation in the recursive routines. The same Apple M2 Mac (16 GiB) ran both builds, with a 4 GiB virtual machine for Linux. Both use the flags -O3 -std=c++17 -pthread. Counts in Tables 2 and 3 agreed across builds.
+With stride 1 and offset 0, workers draw consecutive indices from an atomic counter. Both programs join all workers before summing 64-bit counts. The harness checks exits, summaries and counts. Progress lines record starts. There is no per-job certificate. The script verification/partitions.py rebuilt the 11-bit graph and recovered 1,439 first choices, 404,987 prefix jobs and 1,487 suffix roots.
+
+**Implementation.** The C++ programs use local masks of 32 or 64 unsigned 64-bit blocks and no recursive heap allocation. Both used -O3 -std=c++17 -pthread on one M2 Mac (16 GiB) with 4 GiB assigned to Linux. The Table 4 logs omit peak memory.
 
 ### Table 4. Search times in seconds with six threads, excluding graph construction.
 
@@ -160,7 +170,7 @@ With stride 1 and offset 0, workers take consecutive job indices from an atomic 
 | macOS, Apple Clang 16 | 1,047.16 | 760.34 |
 | Debian 12, GCC 12.2.0 | 839.82 | 922.73 |
 
-From the archive root, use Python 3 and a C++17 compiler. The first line disables core dumps for two deliberate abort tests. The last line checks the fixed-nine case with Lean 4.31.0.
+Run from the archive root with Python 3 and a C++17 compiler. Disable core dumps for the two abort tests. The last command uses Lean 4.31.0 for the fixed-nine case.
 
 ```
 ulimit -c 0
@@ -172,7 +182,7 @@ python3 -B lean/verify.py --example
 
 ## 9. Checks on the completion tests
 
-**A positive control.** For every nine-word first class in Table 2, we repeated the prefix test with seven words required in P₁. Of the 2,154,217,740 groups, **2,909** admitted a completion to 16. Each group counts once regardless of how many completions it admits. The corresponding test for eight words gave zero. The extra pass used all 404,987 jobs. Of the groups tested, 2,142,012,697 had at least seven candidates. The search took 613.47 seconds on macOS with six threads. Peak resident memory was about 15.7 MiB.
+**A positive control.** We tested all 2,154,217,740 nine-word groups in Table 2 for a completion with seven words in P₁. Of these groups, 2,142,012,697 had at least seven candidates and **2,909** extended to 16. We count each group once. None extended with eight words in P₁. The pass covered all 404,987 jobs in 613.47 seconds on macOS with six threads. Peak resident memory was about 15.7 MiB.
 
 ### Table 5. Control runs. A hit is a group with at least one completion in the tested pool.
 
@@ -182,32 +192,34 @@ python3 -B lean/verify.py --example
 | Prefix, 16, sample | 1,758,469 | 3 |
 | Suffix, 16, sample | 6,002,714 | 12 |
 
-The samples select zero-based prefix jobs congruent to 73 modulo 1,000 and suffix roots congruent to 31 modulo 500. The harness checks one emitted witness from each run by dynamic programming and by disjoint balls. The samples use different groups and different completion rules.
+Samples use zero-based prefix jobs congruent to 73 modulo 1,000 and suffix roots congruent to 31 modulo 500. The harness checks one witness per run by dynamic programming and disjoint balls. The two samples use different groups and pools.
 
-**Direct comparison without coloring.** Fix the first two entries of Table 1. Enumerate every compatible nine-set in P₀ containing both, choosing the other seven members in increasing numerical order. For each set, try seven and eight additional words by ordinary increasing-order clique recursion. Compare the prefix routine on *Q* with this direct test. Compare the suffix routine after reversal on the full common neighborhood, allowing either last bit. These inputs omit the earlier deletions of a suffix branch.
+**Direct comparison without coloring.** Enumerate the compatible nine-sets in P₀ containing the first two words of Table 1, choosing the other seven in increasing order. For each group, use increasing-order clique recursion to test for seven and eight more words. Compare the prefix routine on *Q* and the suffix routine after reversal on the full common neighborhood, with either last bit. This control retains candidates that earlier suffix branches might have deleted.
 
 On **5,822,777** such groups the two routines agreed with all 23,291,108 individual decisions from the uncolored test. For each pool type, 47 groups admitted seven additional words and none admitted eight. This comparison covers the specified family only.
 
-**Fault injection.** A test on the nine Table 1 words checks that both routines find seven additional words and reject eight. In disposable builds we changed each routine in turn to set aside *r* colors instead of *r* − 1. The test caught both errors when the affected routine rejected the known positive case.
+**Fault injection.** Both routines accept seven additional words and reject eight for the first nine words of Table 1. In disposable builds we set aside *r* colors instead of *r* − 1 in each routine in turn. Both changes caused the test to fail on the known positive case.
 
-**Other controls.** Direct enumeration without coloring finds sizes 4, 5 and 8 at lengths 8, 9 and 10 and excludes the next size in each case [2]. Eight synthetic graphs use 24 active vertices in each half, testing positive and negative cases for each split from 9 + 8 through 12 + 5. One and six threads give 28 comparisons with direct enumeration. In place of the prefix decision for 12 + 5, two separate single-thread tests require the abort signal and diagnostic. Six smaller fixtures test both recursions directly.
+**Other controls.** Uncolored enumeration recovers maxima 4, 5 and 8 at lengths 8, 9 and 10 [2]. Eight synthetic graphs have 24 active vertices per half, with positive and negative cases for every split from 9 + 8 to 12 + 5. Tests with one and six threads give 28 comparisons to direct enumeration. Two more single-thread tests require the prefix abort signal and diagnostic for 12 + 5. Six small fixtures exercise both recursions.
 
-**Separate C search.** Reversal and complementation can send a largest first- or last-bit class to the class starting with zero. If its size is *k*, each last-bit class has size at most *k*. The C search imposed these limits and found no completion for *k* = 9, 10 or 11, and no first class of size 12. After adding input and job-count checks, we reran the search with eight workers. Every count in all four rows matched the original run, including the node counts. All three programs rely on Lemma 2 and could share a logical error.
+**Separate C search.** Reversal and complementation can send a largest first- or last-bit class to the class starting with zero. If its size is *k*, each last-bit class has size at most *k*. With these limits the C search found no completion for *k* = 9, 10 or 11 and no first class of size 12. The revised C verifier validates inputs and compares the completed and scheduled job counts. A full rerun with eight workers matched every count in the original four rows. All three programs rely on Lemma 2 and could share a logical error.
 
-### Replaying the full prefix control and the direct comparison from the archive root
+### Replaying the positive control, direct comparison and separate C search from the archive root
 
 ```
 c++ -O3 -std=c++17 -pthread search.cpp -o search
 ./search 9 16 6 1 0
 c++ -O3 -std=c++17 -pthread verification/plain.cpp -o plain
 ./plain
+cc -O3 -pthread -DN=12 verification/indep12.c -o indep12
+./indep12 run 17 8
 ```
 
 ---
 
 ## 10. Formal scope and reproducibility record
 
-**Lean.** The development verifies the construction, distance recurrence, ball criterion, reversal, complementation, cancellation, majority and abstract branching rules. For a distance-five code *s* containing the first nine words of Table 1 in row order, it proves the following theorem in the namespace Edit12.Example.
+**Lean.** The predicate *valid* requires a list of distinct 12-bit words with no edit path of length less than five between distinct entries. Lean verifies the construction, metric lemmas, symmetries, majority and abstract branching rules. For the first nine words of Table 1 in row order, the result in Edit12.Example is
 
 ```
 theorem fixed_nine_bound (s : List Word) (hs : valid s)
@@ -216,7 +228,7 @@ theorem fixed_nine_bound (s : List Word) (hs : valid s)
 
 Seven independent sets cover 53 candidates. Short edit paths exclude every other additional word. The verifier replays five modules and checks the named theorems’ axiom lists against propext, Classical.choice and Quot.sound. The proofs use neither admitted steps nor native evaluation. The general theorem *upper_of_tree* still requires a complete refutation tree. No such tree is supplied.
 
-**Source identification.** The archive corresponds to Git tag v1.0.1. The first line identifies the commit containing the computations. The six SHA-256 digests identify the logs for macOS C++, Linux C++, original C, revised C, the full 9 + 7 pass and the supplementary controls, in order.
+**Archive.** The companion file **binary-edit-12-5-1.0.2.zip** contains the code, logs and replay instructions in verification/README.md. Below are the computation commit and six SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls).
 
 ```
 bc0a60ae7c444757f0a8aacf7cc976acf2fa219a
@@ -228,7 +240,7 @@ b009c92fdd3a2a50bd3273065e2371e669ca01c9be0d86dfe1050ad0d8968615
 a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
 ```
 
-**Disclosure.** The author selected the research goal and requested tests and critical review. AI tools contributed to the algorithms, implementation, formalization, checks and writing. The work used ChatGPT and Codex, with additional feedback from Claude, Gemini and Muse. All runs belong to this project. Outside replication and priority remain unconfirmed.
+**Disclosure.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
 
 ## References
 
@@ -240,7 +252,7 @@ a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
 
 [4] S. Houghten. Sequence [oeis.org/A230381](https://oeis.org/A230381). The On-Line Encyclopedia of Integer Sequences (2013). [Data record](https://github.com/oeis/oeisdata/blob/main/seq/A230/A230381.seq) checked 14 December 2026.
 
-[5] Y. Wang. Exact size of optimal length-6 ternary single-edit-correcting codes. Version 1.0.0 (2026). [doi:10.5281/zenodo.24592315](https://doi.org/10.5281/zenodo.24592315)
+[5] Y. Wang. Exact size of optimal length-6 ternary single-edit-correcting codes, E₃(6, 3) = 35. Version 1.0.0 (2026). [doi:10.5281/zenodo.24592315](https://doi.org/10.5281/zenodo.24592315)
 
 [6] E. Tomita and T. Seki. An efficient branch-and-bound algorithm for finding a maximum clique. *DMTCS 2003*, LNCS 2731, 278-289 (2003).
 

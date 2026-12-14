@@ -1,5 +1,12 @@
 # Version history
 
+## 1.0.2 · Publication edition
+
+- Clarified the common hardware, branch orders, partition counts and scope of the Lean result. Added instructions for the separate C search to the note.
+- Credited Claude for the original C implementation and run, and identified the revised driver and rerun. Updated the disclosure of other AI assistance.
+- Replaced two obsolete folder references in the C header comment. The compiled verifier matched the executable hash in the v1.0.1 full-run log on the original machine. The C++ programs, Lean files, construction and all earlier logs are unchanged.
+- Added a [branch-order comparison](verification/branch_order.cpp) and a check that recovers the exact v1.0.1 C file in memory before checking its recorded digest.
+
 ## 1.0.1 · Verification safeguards and full C rerun
 
 - Fixed a false exclusion when the supplementary C verifier started no workers. It now requires 1–64 workers and checks thread setup, joins and the number of completed jobs.

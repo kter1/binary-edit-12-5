@@ -27,6 +27,8 @@ Look for exit status zero and the final line `PASS fresh prefix and suffix searc
 
 ## Evidence
 
+In version 1.0.2, [the branch-order test](verification/branch_order.cpp) compares the pseudocode in Section 8 with the prefix and suffix selectors. The only changes to the three search programs since 1.0.1 are two lines in the C header comment. The [verification notes](verification/README.md) explain how to verify the source used for the original calculation.
+
 A [full positive control](verification/prefix16.log) found 2,909 nine-word prefix groups that extend to 16. None extends with eight opposite-class words to 17. Both completion routines agreed with [direct enumeration without coloring](verification/plain.cpp) on a specified family of 5,822,777 groups. See the [supplementary controls](verification/README.md#supplementary-controls-for-section-9) for the exact inputs, limitations and commands.
 
 The construction passes [two Python checks](check.py) using radius-two balls and a dynamic program. The [Lean development](lean/README.md) proves the lower bound and supporting lemmas. It also checks the upper bound for codes containing the first nine words in Table 1. The general upper bound remains computational. The [first search](search.cpp) groups words by their first bit. At least nine of 17 words must share a first bit. By complementing the entire code if needed, take that bit to be zero.
@@ -79,7 +81,7 @@ The harness checks archived logs first, including rejection of deliberately corr
 
 Table 4 of the note compares the [macOS run](logs/release.txt) with a [Linux run](verification/linux.log) of the same two C++ programs, rebuilt with GCC 12.2.0 in a local virtual machine on the same computer. The Linux input was version 1.0.0-rc1. The solver sources, harness, tests, word file and Lean files are unchanged in this version. Both runs excluded 17 and agreed on every count in Tables 2 and 3.
 
-A [separate C program](verification/indep12.c) on macOS reproduced the prefix group counts and found no completion. Version 1.0.1 checks its inputs and the number of jobs completed before reporting an exclusion. The [full rerun with eight workers](verification/run17-1.0.1.log) matched the [original run](verification/run17.log) on every count, including search nodes and jobs. Use `python3 -B verification/test_indep12.py` for a short test with a C compiler. All three programs use the same coloring principle. See the [verification supplement](verification/README.md) for the reduction, provenance, controls and rerun instructions. To compare the recorded results without running any search, use `python3 -B verification/check_logs.py`.
+A [separate C program](verification/indep12.c) on macOS reproduced the prefix group counts and found no completion. The driver checks its inputs and the number of completed jobs before reporting an exclusion. The [full v1.0.1 rerun with eight workers](verification/run17-1.0.1.log) matched the [original run](verification/run17.log) on every count, including search nodes and jobs. Use `python3 -B verification/test_indep12.py` for a short test with a C compiler. All three programs use the same coloring principle. See the [verification supplement](verification/README.md) for the reduction, provenance, controls and rerun instructions. To compare the recorded results without running any search, use `python3 -B verification/check_logs.py`.
 
 The [extended Lean log](logs/lean-example.txt) records the five-module check including one concrete refutation. The [solver experiments](benchmark/README.md) document the unsplit 4,096-vertex graph, resource limits, four nested completion cases and certificate tests. Neither full third-party trial supplied an upper bound.
 
@@ -97,11 +99,11 @@ The individual prefix and suffix logs come from the first runs. After each solve
 
 The [OEIS source for A230381](https://github.com/oeis/oeisdata/blob/main/seq/A230/A230381.seq) lists the corresponding sequence through length 11. [Wang’s ternary study](https://github.com/XiaTiaoQAQ/ternary-edit-code-6-3-lean/tree/v1.0.0) uses related prefix and completion searches for a different alphabet and distance. A literature and repository search on 14 December 2026 found no earlier determination of this exact case. Unindexed or unpublished results may exist.
 
-The author selected the research goal and requested critical review and additional tests. AI tools contributed to the algorithms, implementation, formalization, tests and manuscript. All runs were conducted within this project.
+**AI assistance.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
 
 ## Citation and reuse
 
-kter1 (2026). *A sharp bound for binary length-12 codes correcting two edits*. Research note and verification software, version 1.0.1. See [CITATION.cff](CITATION.cff) and the [version history](CHANGELOG.md).
+kter1 (2026). *A sharp bound for binary length-12 codes correcting two edits*. Research note and verification software, version 1.0.2. See [CITATION.cff](CITATION.cff) and the [version history](CHANGELOG.md).
 
 The software and Lean files use the MIT license. The note and original documentation and evidence use CC BY 4.0. See [license scope and texts](LICENSE.md).
 

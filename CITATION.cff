@@ -4,7 +4,7 @@ type: software
 title: "A sharp bound for binary length-12 codes correcting two edits"
 authors:
   - family-names: "kter1"
-version: "1.0.1"
+version: "1.0.2"
 license: MIT
 abstract: "Verification software for the computer-assisted determination of E₂(12,5). Two exhaustive C++ searches exclude size 17. A separate C implementation agrees. Lean checks the lower bound, supporting results and one fixed-nine case."
 keywords:
@@ -18,7 +18,7 @@ preferred-citation:
   authors:
     - family-names: "kter1"
   title: "A sharp bound for binary length-12 codes correcting two edits"
-  version: "1.0.1"
+  version: "1.0.2"
   year: 2026
   license: CC-BY-4.0
   notes: "Research note and accompanying reproducibility archive. The general upper bound is computational."

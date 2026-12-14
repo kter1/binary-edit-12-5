@@ -30,13 +30,15 @@ Require a successful exit and the line `PASS fresh prefix and suffix searches bo
 
 ## Separate search in C
 
-The [original log](run17.log) comes from the C source at commit `acc6cf4eabfecefb2246b205f3db60131370b8b5` (source SHA-256 `fca7a2d34331d78131129b8fcb2f4f65971441231be6e84d13989b48a61a9513`). That driver could report an exclusion if given zero workers. The recorded run used eight workers and visited search nodes at every class size.
+Claude wrote the separate C implementation and ran the [original search](run17.log) using the source at commit `acc6cf4eabfecefb2246b205f3db60131370b8b5` (source SHA-256 `fca7a2d34331d78131129b8fcb2f4f65971441231be6e84d13989b48a61a9513`). That driver could report an exclusion if given zero workers. The recorded run used eight workers and visited search nodes at every class size.
 
-The [current source](indep12.c) rejects invalid numbers and malformed word files, checks thread setup and joins, and requires the number of completed jobs to match the number scheduled for each class size. The search recurrences and coloring rules are unchanged. The [new full run](run17-1.0.1.log) used Apple Clang 16 on macOS with eight workers and exited successfully after 2,306.40 seconds of wall time. All four rows agree with the original on every count, including search nodes and jobs. The log records the source and executable hashes and the exit status. The executable hash identifies this local build and may vary across builds.
+Codex revised the driver and repeated the full search. The [revised program](indep12.c) rejects invalid numbers and malformed word files, checks thread setup and joins, and requires the number of completed jobs to match the number scheduled for each class size. The search recurrences and coloring rules are unchanged. The [v1.0.1 full run](run17-1.0.1.log) used Apple Clang 16 on macOS with eight workers and exited successfully after 2,306.40 seconds of wall time. All four rows agree with the original on every count, including search nodes and jobs. The log records the source and executable hashes and the exit status. The executable hash identifies this local build and may vary across builds.
 
 The [short regression test](test_indep12.py) compiles temporary length-8 builds. It checks both search outcomes, invalid inputs and partial ranges. A disposable build skips one job and must withhold its verdict with both one and eight workers. Run `python3 -B verification/test_indep12.py` with a POSIX C compiler. Set `CC` to select the compiler.
 
-The C program compiles without the C++ sources. The source comment referring to `../binary-edit` describes the original project layout. The program accepts word lengths 7 through 12 at compile time and 1 through 64 workers. For `check` and `complete`, supply one binary word per line with exactly the compiled word length. A final newline is optional.
+Version 1.0.2 updates only lines 2 and 8 of the C header comment. The [log checker](check_logs.py) verifies the current source hash, restores those two historical lines in memory, then checks the reconstructed file against the source hash in the v1.0.1 log. The exact source is also available in Git at commit `bc0a60ae7c444757f0a8aacf7cc976acf2fa219a`. On the original Mac, rebuilding both files with the recorded command gave identical preprocessed sources and identical executables matching the logged executable hash. All original transcripts remain unchanged.
+
+The C program compiles without the C++ sources. The program accepts word lengths 7 through 12 at compile time and 1 through 64 workers. For `check` and `complete`, supply one binary word per line with exactly the compiled word length. A final newline is optional.
 
 For a hypothetical 17-word code, take the largest size *a* among the two first-bit classes and the two last-bit classes. These four classes overlap. Reversal and complementation preserve distance and permute the classes, so a class attaining *a* can be placed first-bit 0. Then *a* is at least nine and neither last-bit class can exceed *a*. The program tries each *a* separately, choosing *a* mutually compatible words starting with 0 and seeking 17 − *a* further words starting with 1. It stops when there is no group at all of size 12.
 
@@ -53,6 +55,18 @@ cc -O3 -pthread -DN=12 verification/indep12.c -o "$work/indep12"
 ```
 
 The controls should report zero distance-identity failures, minimum distance five and a completion for 16 only. The two `complete` commands fix the entire first-bit-0 class and impose the last-bit limits. The [Lean case](../lean/README.md) instead allows arbitrary additional words. For the full C search, require exit status zero, all four rows, absence of any witness, and the final line `RESULT: no code of size 17 (all class sizes covered)`. The program can also exit normally on a positive result. Compare the counts with the two logs. Timing differences are expected.
+
+## Checking the branch order in Section 8
+
+The [branch-order test](branch_order.cpp) builds a list-based reference implementation and compares it with the production prefix selector and suffix color-removal routine followed by their respective iteration orders. It checks 1,152 lists per solver on synthetic inputs. Some lists must distinguish the orders. The exact number of differences may vary with the standard library’s shuffle implementation.
+
+```sh
+work=$(mktemp -d)
+c++ -O2 -std=c++17 -pthread verification/branch_order.cpp -o "$work/order"
+"$work/order"
+```
+
+This checks ordering only. The separate [partition reconstruction](partitions.py) uses the real 11-bit distance graph.
 
 ## Supplementary controls for Section 9
 

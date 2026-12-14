@@ -77,7 +77,19 @@ require(sha256(original_c).hexdigest() ==
         "09e4255e69e00f53ee28a9924779e9c84c77610efe56ab74f1888c14bb40d83d",
         "original C log digest")
 rerun = (HERE / "run17-1.0.1.log").read_text().splitlines()
-source = sha256((HERE / "indep12.c").read_bytes()).hexdigest()
+# Only two header comments changed after the full v1.0.1 run. Restore them
+# in memory to verify the complete historical file against its recorded hash.
+current = (HERE / "indep12.c").read_bytes()
+require(sha256(current).hexdigest() ==
+        "ec28ca90ff2e87e7b1bb72b8897c23f7a5e1b4bd273645b15f6fd2779e273b7f",
+        "v1.0.2 C source")
+lines = current.splitlines(keepends=True)
+lines[1] = b' * Written from scratch, separately from ../binary-edit (no code shared).\n'
+lines[7] = b' * Reduction (different from both searches in ../binary-edit):\n'
+source = sha256(b"".join(lines)).hexdigest()
+require(source == "183d65e17d5dd1bf4ee60656588662989549700b95f68dc6da60e3c1e2951fc8",
+        "reconstructed v1.0.1 C source")
+print("PASS v1.0.2 C source and reconstruction of the v1.0.1 input")
 require(len(rerun) == 18 and rerun[3:5] == [
         "Source SHA-256 " + source,
         "Build cc -O3 -pthread -DN=12 verification/indep12.c -o indep12"] and

@@ -1,11 +1,11 @@
 /* Independent check of the binary edit-metric bound E_2(12,5) <= 16.
- * Written from scratch, separately from ../binary-edit (no code shared).
+ * Written separately from the two C++ searches, with no shared source code.
  *
  * Words: binary strings of length N (default 12), word w has first symbol
  * at bit N-1 and last symbol at bit 0. Distance: unit-cost Levenshtein
  * (insertion, deletion, substitution), computed by dynamic programming.
  *
- * Reduction (different from both searches in ../binary-edit):
+ * Reduction using the largest first- or last-bit class:
  *   Let C be a code of size T with minimum distance >= 5. Split it four ways:
  *   first symbol 0/1 and last symbol 0/1. Let a be the largest of the four
  *   class sizes. Complement (swap 0/1) and reversal both preserve distance,
