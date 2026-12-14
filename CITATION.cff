@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the research note and identify the software version used for reproduction."
 type: software
+repository-code: "https://github.com/kter1/binary-edit-12-5"
 title: "A sharp bound for binary length-12 codes correcting two edits"
 authors:
   - family-names: "kter1"
@@ -15,6 +16,8 @@ keywords:
   - Lean
 preferred-citation:
   type: report
+  doi: "10.5281/zenodo.25214976"
+  url: "https://doi.org/10.5281/zenodo.25214976"
   authors:
     - family-names: "kter1"
   title: "A sharp bound for binary length-12 codes correcting two edits"

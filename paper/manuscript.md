@@ -2,7 +2,7 @@
 
 *kter1*
 
-Version 1.0.2  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Version 1.0.2  ·  [DOI 10.5281/zenodo.25214976](https://doi.org/10.5281/zenodo.25214976)  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 > **Abstract.** The maximum size of a binary length-12 code with minimum Levenshtein distance five is 16. A code of size 16 was known. We lower the tabulated upper bound from 18 to 16 by excluding a code of size 17. One search enumerates majority classes by first bit. A second selects nine words with the same last bit and allows either last bit for the remaining eight. Each search gave the same counts with Clang on macOS and GCC in a Linux virtual machine on the same Mac. Lean verifies the construction and parts of the argument. The general upper bound rests on computation.
 
@@ -228,7 +228,7 @@ theorem fixed_nine_bound (s : List Word) (hs : valid s)
 
 Seven independent sets cover 53 candidates. Short edit paths exclude every other additional word. The verifier replays five modules and checks the named theorems’ axiom lists against propext, Classical.choice and Quot.sound. The proofs use neither admitted steps nor native evaluation. The general theorem *upper_of_tree* still requires a complete refutation tree. No such tree is supplied.
 
-**Archive.** The companion file **binary-edit-12-5-1.0.2.zip** contains the code, logs and replay instructions in verification/README.md. Below are the computation commit and six SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls).
+**Archive.** The [GitHub release v1.0.2](https://github.com/kter1/binary-edit-12-5/releases/tag/v1.0.2) includes **binary-edit-12-5-1.0.2.zip**, which contains the code, logs and replay instructions in verification/README.md. Below are the computation commit and six SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls).
 
 ```
 bc0a60ae7c444757f0a8aacf7cc976acf2fa219a
