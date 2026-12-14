@@ -1,0 +1,18 @@
+conflicting unordered pairs 3339585
+roots 1487
+root 0 started 0.00
+root 100 started 252.07
+root 200 started 438.06
+root 300 started 578.32
+root 400 started 713.93
+root 500 started 794.59
+root 600 started 836.69
+root 700 started 864.79
+root 800 started 886.17
+root 900 started 903.05
+root 1000 started 914.36
+root 1100 started 920.74
+root 1200 started 924.82
+root 1300 started 927.17
+root 1400 started 928.16
+target 17 stride 1 off 0 groups 2154217740 pool 71798616772 hits 0 seconds 928.380

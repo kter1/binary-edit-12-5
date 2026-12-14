@@ -1,0 +1,175 @@
+Start 2026-12-14T18:22:25Z
+Linux 6.8.0-117-generic aarch64
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+6
+Visible network devices: lo
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Python 3.12.16
+g++ (Debian 12.2.0-14+deb12u1) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+aarch64-linux-gnu
+12.2.0
+g++	4:12.2.0-3
+gcc	4:12.2.0-3
+libc6:arm64	2.36-9+deb12u14
+libstdc++6:arm64	12.2.0-14+deb12u1
+binary-edit-12-5-1.0.0-rc1.zip: OK
+8768e8a8d02833ef3d7bd5696134198ce8a45733d9a624c1599c1909a13ecb77  binary-edit-12-5-1.0.0-rc1.zip
+CITATION.cff: OK
+README.md: OK
+audit.cpp: OK
+benchmark/README.md: OK
+benchmark/Replay.lean: OK
+benchmark/branch.py: OK
+benchmark/export.cpp: OK
+benchmark/results.txt: OK
+benchmark/verify_graph.py: OK
+check.py: OK
+code16.txt: OK
+crosscheck.cpp: OK
+lean/Branch.lean: OK
+lean/Geometry.lean: OK
+lean/LOWER.md: OK
+lean/Lower.lean: OK
+lean/OneLeaf.lean: OK
+lean/README.md: OK
+lean/Reduction.lean: OK
+lean/lean-toolchain: OK
+lean/verify.py: OK
+logs/audit.txt: OK
+logs/controls.txt: OK
+logs/lean-example.txt: OK
+logs/lean.txt: OK
+logs/prefix.txt: OK
+logs/release.txt: OK
+logs/reproduction.txt: OK
+logs/review.txt: OK
+logs/suffix.txt: OK
+method.md: OK
+output/pdf/binary-edit-12-5.pdf: OK
+package.py: OK
+paper/manuscript.md: OK
+paper/render.py: OK
+pilot.cpp: OK
+reproduce.py: OK
+search.cpp: OK
+test_graphs.py: OK
+Running CXX=/usr/bin/g++ python3 -Bu reproduce.py --full --threads 6
+Environment Linux aarch64 Python 3.12.16
+g++ (Debian 12.2.0-14+deb12u1) 12.2.0
+PASS: 16 words, 120 pairs at distance >= 5
+Pair distances: {5: 64, 6: 35, 7: 10, 8: 8, 9: 1, 11: 2}
+Checking archived summaries only
+PASS all four prefix rows, suffix totals, jobs and roots match the reference
+PASS all four prefix rows, suffix totals, jobs and roots match the reference
+PASS rejected damaged size-10 and size-11 summaries
+PASS 9+8 positive, nine-word groups 1
+PASS 9+8 negative, nine-word groups 8
+PASS 10+7 positive, nine-word groups 13
+PASS 10+7 negative, nine-word groups 26
+PASS 11+6 positive, nine-word groups 151
+PASS 11+6 negative, nine-word groups 94
+PASS prefix safety abort 12+5 positive
+PASS 12+5 positive, nine-word groups 831
+PASS prefix safety abort 12+5 negative
+PASS 12+5 negative, nine-word groups 242
+PASS 28 synthetic runs against plain enumeration
+conflicting unordered pairs 3339585
+PASS 8386560 pairs, 3339585 conflicts, 5046975 compatible
+PASS both searches on 3 positive and 3 negative synthetic cases
++ search 9 16 6 1000 73
+jobs 404987
+k 9 target 16 stride 1000 off 73 first sets 1758469 eligible 1747834 pool total 57011611 completed 3
+finished seconds 0.8656
+PASS: 16 words, 120 pairs at distance >= 5
+Pair distances: {5: 71, 6: 30, 7: 7, 8: 9, 9: 3}
++ crosscheck 16 6 500 31
+conflicting unordered pairs 3339585
+roots 1487
+target 16 stride 500 off 31 groups 6002714 pool 198578967 hits 12 seconds 8.283
+PASS: 16 words, 120 pairs at distance >= 5
+Pair distances: {5: 71, 6: 31, 7: 7, 8: 8, 9: 3}
+Starting fresh exhaustive runs
++ search 9 17 6 1 0 all
+jobs 404987
+assigned 0 seconds 0.03
+assigned 10000 seconds 72.85
+assigned 20000 seconds 111.19
+assigned 30000 seconds 158.42
+assigned 40000 seconds 218.38
+assigned 50000 seconds 264.01
+assigned 60000 seconds 301.98
+assigned 70000 seconds 342.66
+assigned 80000 seconds 364.19
+assigned 90000 seconds 392.78
+assigned 100000 seconds 426.61
+assigned 110000 seconds 457.41
+assigned 120000 seconds 477.98
+assigned 130000 seconds 509.55
+assigned 140000 seconds 534.93
+assigned 150000 seconds 553.69
+assigned 160000 seconds 578.25
+assigned 170000 seconds 599.36
+assigned 180000 seconds 620.46
+assigned 190000 seconds 643.35
+assigned 200000 seconds 659.16
+assigned 210000 seconds 678.66
+assigned 220000 seconds 695.45
+assigned 230000 seconds 713.50
+assigned 240000 seconds 727.54
+assigned 250000 seconds 746.42
+assigned 260000 seconds 759.53
+assigned 270000 seconds 771.45
+assigned 280000 seconds 782.45
+assigned 290000 seconds 792.43
+assigned 300000 seconds 801.58
+assigned 310000 seconds 809.09
+assigned 320000 seconds 815.79
+assigned 330000 seconds 821.66
+assigned 340000 seconds 826.49
+assigned 350000 seconds 830.60
+assigned 360000 seconds 834.22
+assigned 370000 seconds 836.72
+assigned 380000 seconds 838.30
+assigned 390000 seconds 839.33
+assigned 400000 seconds 839.74
+k 9 target 17 stride 1 off 0 first sets 2154217740 eligible 2133880827 pool total 71798616772 completed 0
+k 10 target 17 stride 1 off 0 first sets 9619828 eligible 8524536 pool total 159214011 completed 0
+k 11 target 17 stride 1 off 0 first sets 7064 eligible 4137 pool total 55404 completed 0
+k 12 target 17 stride 1 off 0 first sets 0 eligible 0 pool total 0 completed 0
+finished seconds 839.8244
++ crosscheck 17 6 1 0
+conflicting unordered pairs 3339585
+roots 1487
+root 0 started 0.00
+root 100 started 214.14
+root 200 started 420.68
+root 300 started 558.73
+root 400 started 678.13
+root 500 started 751.07
+root 600 started 804.83
+root 700 started 841.58
+root 800 started 868.65
+root 900 started 889.67
+root 1000 started 903.80
+root 1100 started 913.11
+root 1200 started 918.33
+root 1300 started 921.19
+root 1400 started 922.43
+target 17 stride 1 off 0 groups 2154217740 pool 71798616772 hits 0 seconds 922.728
+PASS all four prefix rows, suffix totals, jobs and roots match the reference
+PASS fresh prefix and suffix searches both exclude 17
+Harness exit status 0, elapsed 1781 s
+PASS post-run integrity, all 39 files and unchanged inventory
+End 2026-12-14T18:52:07Z

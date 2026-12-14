@@ -1,0 +1,8 @@
+Darwin arm64
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+c++ -O3 -std=c++17 -pthread search.cpp -o search
+./search 9 16 6 1 0
+jobs 404987
+k 9 target 16 stride 1 off 0 first sets 2154217740 eligible 2142012697 pool total 71798616772 completed 2909
+finished seconds 613.4749
+Exit status 0, wall seconds 614.372, macOS max RSS bytes 16416768

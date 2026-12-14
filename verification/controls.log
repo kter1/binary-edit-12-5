@@ -1,0 +1,15 @@
+length 8 target 4 exists True
+length 8 target 5 exists False
+length 9 target 5 exists True
+length 9 target 6 exists False
+length 10 target 8 exists True
+length 10 target 9 exists False
+prefix first choices 1439, jobs 404987, suffix roots 1487
+PASS reconstructed partition counts from all 11-bit pairs
+groups 5822777 opposite pool 235600790 all pool 236114710
+opposite only: seven 47 eight 0
+either class: seven 47 eight 0
+PASS both routines agree with uncolored enumeration on this family
+PASS original routines accept seven and reject eight
+PASS detected one extra color in prefix partner
+PASS detected one extra color in suffix finish

@@ -1,0 +1,12 @@
+Mon Dec 14 12:20:00 EST 2026
+arm64
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+N=12 conflicting pairs=3339585
+T=17 a=9 b=8: first-0 cliques=2154217740  sum|Q|=71798616772  |Q|>=b:2133880827  cap-feasible:1995867003  completions=0  nodesA=15569108457 nodesB=2027868849  jobs=1691  2869.8s
+T=17 a=10 b=7: first-0 cliques=9619828  sum|Q|=159214011  |Q|>=b:8524536  cap-feasible:7807659  completions=0  nodesA=3211523368 nodesB=7814384  jobs=1662  389.4s
+T=17 a=11 b=6: first-0 cliques=7064  sum|Q|=55404  |Q|>=b:4137  cap-feasible:4100  completions=0  nodesA=1065533155 nodesB=4100  jobs=1629  171.9s
+T=17 a=12 b=5: first-0 cliques=0  sum|Q|=0  |Q|>=b:0  cap-feasible:0  completions=0  nodesA=416412960 nodesB=0  jobs=1595  110.4s
+no 12-clique among first-0 words, so no larger first-0 class exists
+RESULT: no code of size 17 (all class sizes covered)
+./indep12 run 17 8  17094.65s user 123.92s system 486% cpu 59:02.31 total
+Mon Dec 14 13:19:02 EST 2026

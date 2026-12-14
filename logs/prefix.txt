@@ -1,0 +1,47 @@
+jobs 404987
+assigned 0 seconds 0.01
+assigned 10000 seconds 40.78
+assigned 20000 seconds 64.42
+assigned 30000 seconds 90.54
+assigned 40000 seconds 120.73
+assigned 50000 seconds 161.87
+assigned 60000 seconds 213.02
+assigned 70000 seconds 276.63
+assigned 80000 seconds 309.36
+assigned 90000 seconds 345.95
+assigned 100000 seconds 389.54
+assigned 110000 seconds 428.96
+assigned 120000 seconds 456.47
+assigned 130000 seconds 497.62
+assigned 140000 seconds 531.11
+assigned 150000 seconds 554.74
+assigned 160000 seconds 585.15
+assigned 170000 seconds 609.88
+assigned 180000 seconds 633.55
+assigned 190000 seconds 658.71
+assigned 200000 seconds 677.42
+assigned 210000 seconds 699.60
+assigned 220000 seconds 719.33
+assigned 230000 seconds 741.20
+assigned 240000 seconds 759.80
+assigned 250000 seconds 782.91
+assigned 260000 seconds 799.58
+assigned 270000 seconds 814.74
+assigned 280000 seconds 829.27
+assigned 290000 seconds 841.81
+assigned 300000 seconds 853.97
+assigned 310000 seconds 864.54
+assigned 320000 seconds 873.61
+assigned 330000 seconds 881.70
+assigned 340000 seconds 888.39
+assigned 350000 seconds 893.97
+assigned 360000 seconds 898.91
+assigned 370000 seconds 902.42
+assigned 380000 seconds 904.27
+assigned 390000 seconds 905.61
+assigned 400000 seconds 906.16
+k 9 target 17 stride 1 off 0 first sets 2154217740 eligible 2133880827 pool total 71798616772 completed 0
+k 10 target 17 stride 1 off 0 first sets 9619828 eligible 8524536 pool total 159214011 completed 0
+k 11 target 17 stride 1 off 0 first sets 7064 eligible 4137 pool total 55404 completed 0
+k 12 target 17 stride 1 off 0 first sets 0 eligible 0 pool total 0 completed 0
+finished seconds 906.2479

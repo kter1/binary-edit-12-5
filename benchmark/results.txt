@@ -1,0 +1,127 @@
+Binary edit metric, length 12, minimum distance 5
+Local experiments, 14 December 2026, Darwin arm64, Apple Clang 16.
+Wall times include startup and input parsing. Glasgow runtime is in milliseconds.
+Peak RSS is in bytes as reported by getrusage on Darwin. Negative exit codes are
+signals. A wrapper timeout is distinct from the solver's own 'aborted' status.
+The node and branch counters of different solvers have different meanings.
+These are sanitized measurements. The external executables and temporary
+proof files are not part of this package.
+
+MoMC2016.c  May 2019  SHA256 ffe9251b95853997e43426a401c0c8e0d4eb8488375d9e753286bd60aebd3ccd
+Glasgow     a343ae5f3e29f18b1e1f84fd0da7977fd99865e8
+VeriPB      3.0.2  603d37d1518e0e43ca4526794dfa9565e6d1294e
+CaDiCaL     2.1.2
+Lean        4.31.0  68218e876d2a38b1985b8590fff244a83c321783
+
+Unrestricted compatibility graph
+--------------------------------
+PASS 8386560 pairs, 5046975 edges, SHA256 7d1c9e55a0c1df9e039cb5ffc4c5ef0f8c9e82e910a3efdea6b20ff1911443d2
+PASS OPB threshold 17 and 3339585 conflicts
+
+momc full.clq  [outer limit 1200 s]
+exit -15 timeout True wall_s 1200.07 user_s 807.18 peak_RSS_Darwin_bytes 150028288
+No final status or node count reported.
+
+glasgow_clique_solver --decide 17 --timeout 900 --format dimacs full.clq  [outer limit 930 s]
+exit 0 timeout False wall_s 920.87 user_s 589.68 peak_RSS_Darwin_bytes 758923264
+status = aborted nodes = 67861260 runtime = 900027
+
+glasgow_clique_solver --decide 16 --timeout 60 --format dimacs full.clq  [outer limit 75 s]
+exit -15 timeout True wall_s 75.05 user_s 39.42 peak_RSS_Darwin_bytes 664797184
+No final status or node count reported.
+
+glasgow_clique_solver --format dimacs --decide 17 --timeout 60 --prove graph17 full.clq
+exit -25 timeout False wall_s 38.34 user_s 26.50 peak_RSS_Darwin_bytes 1034518528
+No final status or node count reported.
+
+Full proof trial reached its 512 MiB per-file limit (SIGXFSZ).
+OPB bytes 140297649 partial PBP bytes 536870912
+No decision or complete proof was obtained in these unrestricted trials.
+The Glasgow size-17 search stopped at its internal deadline (status aborted).
+The size-16 control hit its outer deadline, including graph input.
+
+A separate 75 s MoMC run with terminal buffering reported n=4096, m=5046975.
+Last progress line (size, index, pruning counters, NB_Branch):
+c   15 | 3498 |       0          0     437260     424884|   1034536
+This is an intermediate counter, not a final count or certified bound.
+
+Fixed-word experiments
+----------------------
+PASS k 6 n 388 edges 31352 conflicts 43726
+branch.clq SHA256 466d7385fe006c1f772058e5755cfa0ad6c74c30a7d99334a0cc4a4698c9c01e
+MoMC exit 0 timeout False wall_s 0.02 user_s 0.01 peak_RSS_Darwin_bytes 6651904
+  s Instance branch.clq Max_CLQ 10 Branching 440 Time 0.01 ProveBranching 80 ProveTime 0.00
+Glasgow exit 0 timeout False wall_s 0.16 user_s 0.14 peak_RSS_Darwin_bytes 21102592
+  status = false nodes = 180 runtime = 68
+VeriPB exit 0 timeout False wall_s 0.13 user_s 0.09 peak_RSS_Darwin_bytes 34340864
+  s VERIFIED UNSATISFIABLE
+CaDiCaL positive exit -15 timeout True wall_s 15.01 user_s 7.35 peak_RSS_Darwin_bytes 40632320
+  No decision.
+CaDiCaL negative exit -25 timeout False wall_s 23.14 user_s 9.85 peak_RSS_Darwin_bytes 38436864
+  No decision.
+OPB bytes 1667254 PBP bytes 2274379 LRAT bytes 134217728 (incomplete)
+
+PASS k 7 n 233 edges 10058 conflicts 16970
+branch.clq SHA256 2ebf0cc94868d0e4d7ed7d138dec46e3e1db67eb27063915ae881941c54bf409
+MoMC exit 0 timeout False wall_s 0.01 user_s 0.01 peak_RSS_Darwin_bytes 4587520
+  s Instance branch.clq Max_CLQ 9 Branching 269 Time 0.01 ProveBranching 18 ProveTime 0.00
+Glasgow exit 0 timeout False wall_s 0.05 user_s 0.03 peak_RSS_Darwin_bytes 8568832
+  status = false nodes = 26 runtime = 15
+VeriPB exit 0 timeout False wall_s 0.03 user_s 0.02 peak_RSS_Darwin_bytes 16252928
+  s VERIFIED UNSATISFIABLE
+CaDiCaL positive exit 10 timeout False wall_s 1.19 user_s 0.62 peak_RSS_Darwin_bytes 22298624
+  s SATISFIABLE
+CaDiCaL negative exit 20 timeout False wall_s 0.93 user_s 0.56 peak_RSS_Darwin_bytes 27213824
+  s UNSATISFIABLE
+Lean LRAT runtime exit 0 timeout False wall_s 2.09 user_s 0.92 peak_RSS_Darwin_bytes 574177280
+  PASS runtime LRAT check, 21308 clauses, 92381 actions
+OPB bytes 633707 PBP bytes 216348 LRAT bytes 9886883
+
+PASS k 8 n 113 edges 2198 conflicts 4130
+branch.clq SHA256 17a27d8a2b4bacaabe3199688d46b6893ade548d801ae5cc58854c1de049ab97
+MoMC exit 0 timeout False wall_s 0.01 user_s 0.00 peak_RSS_Darwin_bytes 3162112
+  s Instance branch.clq Max_CLQ 8 Branching 141 Time 0.00 ProveBranching 39 ProveTime 0.00
+Glasgow exit 0 timeout False wall_s 0.02 user_s 0.01 peak_RSS_Darwin_bytes 4030464
+  status = false nodes = 1 runtime = 4
+VeriPB exit 0 timeout False wall_s 0.01 user_s 0.00 peak_RSS_Darwin_bytes 7127040
+  s VERIFIED UNSATISFIABLE
+CaDiCaL positive exit 10 timeout False wall_s 0.04 user_s 0.03 peak_RSS_Darwin_bytes 4407296
+  s SATISFIABLE
+CaDiCaL negative exit 20 timeout False wall_s 0.04 user_s 0.03 peak_RSS_Darwin_bytes 4669440
+  s UNSATISFIABLE
+Lean LRAT runtime exit 0 timeout False wall_s 1.00 user_s 0.40 peak_RSS_Darwin_bytes 532054016
+  PASS runtime LRAT check, 5980 clauses, 2310 actions
+OPB bytes 146295 PBP bytes 18216 LRAT bytes 415163
+
+PASS k 9 n 53 edges 542 conflicts 836
+branch.clq SHA256 e8832ceb6621c2fd65666da32882da5cf3d6af946ba43556ac9728e6dc697739
+MoMC exit 0 timeout False wall_s 0.01 user_s 0.00 peak_RSS_Darwin_bytes 2441216
+  s Instance branch.clq Max_CLQ 7 Branching 74 Time 0.00 ProveBranching 46 ProveTime 0.00
+Glasgow exit 0 timeout False wall_s 0.02 user_s 0.01 peak_RSS_Darwin_bytes 2899968
+  status = false nodes = 1 runtime = 1
+VeriPB exit 0 timeout False wall_s 0.01 user_s 0.00 peak_RSS_Darwin_bytes 4472832
+  s VERIFIED UNSATISFIABLE
+CaDiCaL positive exit 10 timeout False wall_s 0.01 user_s 0.00 peak_RSS_Darwin_bytes 2506752
+  s SATISFIABLE
+CaDiCaL negative exit 20 timeout False wall_s 0.01 user_s 0.01 peak_RSS_Darwin_bytes 2670592
+  s UNSATISFIABLE
+Lean LRAT runtime exit 0 timeout False wall_s 4.56 user_s 0.36 peak_RSS_Darwin_bytes 528203776
+  PASS runtime LRAT check, 1576 clauses, 597 actions
+OPB bytes 29087 PBP bytes 4066 LRAT bytes 42057
+
+CaDiCaL positive limit 15 s. Negative limits 40 s and 128 MiB per file.
+k=6 positive timed out. Its negative proof hit the size limit (SIGXFSZ).
+The four MoMC and three SAT witnesses each passed both edit checks.
+
+OneLeaf.lean, compiled separately after the four prerequisite modules
+-------------------------------------------------------------------
+Lean -j1, warnings as errors exit 0 timeout False wall_s 35.84 user_s 18.15 peak_RSS_Darwin_bytes 1078755328
+leanchecker -v OneLeaf exit 0 timeout False wall_s 31.96 user_s 16.76 peak_RSS_Darwin_bytes 1449328640
+Only the single fixed-nine case is certified here.
+
+Negative controls, k=9
+----------------------
+VeriPB rejected threshold weakened from 8 to 7 (exit 1)
+LRAT parser rejected proof cut at byte 120 (exit 1)
+Lean LRAT checker rejected the same proof for a weakened CNF (exit 1)
+Lean rejected a changed coverage entry for the all-zero word (exit 1)

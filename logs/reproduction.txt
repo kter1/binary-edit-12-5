@@ -1,0 +1,82 @@
+PASS: 16 words, 120 pairs at distance >= 5
+conflicting unordered pairs 3339585
+PASS 8386560 pairs, 3339585 conflicts, 5046975 compatible
+PASS both searches on 3 positive and 3 negative synthetic cases
++ search 9 16 6 1000 73
+jobs 404987
+k 9 target 16 stride 1000 off 73 first sets 1758469 eligible 1747834 pool total 57011611 completed 3
+finished seconds 0.4934
+PASS: 16 words, 120 pairs at distance >= 5
++ crosscheck 16 6 500 31
+conflicting unordered pairs 3339585
+roots 1487
+target 16 stride 500 off 31 groups 6002714 pool 198578967 hits 12 seconds 4.944
+PASS: 16 words, 120 pairs at distance >= 5
++ search 9 17 6 1 0 all
+jobs 404987
+assigned 0 seconds 0.01
+assigned 10000 seconds 43.80
+assigned 20000 seconds 71.19
+assigned 30000 seconds 101.00
+assigned 40000 seconds 133.08
+assigned 50000 seconds 158.51
+assigned 60000 seconds 189.40
+assigned 70000 seconds 226.03
+assigned 80000 seconds 244.20
+assigned 90000 seconds 267.14
+assigned 100000 seconds 295.41
+assigned 110000 seconds 320.83
+assigned 120000 seconds 337.77
+assigned 130000 seconds 364.09
+assigned 140000 seconds 385.27
+assigned 150000 seconds 400.13
+assigned 160000 seconds 420.36
+assigned 170000 seconds 436.37
+assigned 180000 seconds 452.04
+assigned 190000 seconds 467.92
+assigned 200000 seconds 479.71
+assigned 210000 seconds 493.54
+assigned 220000 seconds 505.62
+assigned 230000 seconds 518.88
+assigned 240000 seconds 529.89
+assigned 250000 seconds 543.85
+assigned 260000 seconds 553.93
+assigned 270000 seconds 562.92
+assigned 280000 seconds 571.57
+assigned 290000 seconds 578.96
+assigned 300000 seconds 586.22
+assigned 310000 seconds 592.26
+assigned 320000 seconds 597.60
+assigned 330000 seconds 602.50
+assigned 340000 seconds 606.58
+assigned 350000 seconds 610.13
+assigned 360000 seconds 613.32
+assigned 370000 seconds 615.49
+assigned 380000 seconds 616.61
+assigned 390000 seconds 617.43
+assigned 400000 seconds 617.77
+k 9 target 17 stride 1 off 0 first sets 2154217740 eligible 2133880827 pool total 71798616772 completed 0
+k 10 target 17 stride 1 off 0 first sets 9619828 eligible 8524536 pool total 159214011 completed 0
+k 11 target 17 stride 1 off 0 first sets 7064 eligible 4137 pool total 55404 completed 0
+k 12 target 17 stride 1 off 0 first sets 0 eligible 0 pool total 0 completed 0
+finished seconds 617.8212
++ crosscheck 17 6 1 0
+conflicting unordered pairs 3339585
+roots 1487
+root 0 started 0.00
+root 100 started 154.78
+root 200 started 275.37
+root 300 started 363.79
+root 400 started 445.75
+root 500 started 497.68
+root 600 started 539.24
+root 700 started 568.13
+root 800 started 590.56
+root 900 started 608.42
+root 1000 started 620.14
+root 1100 started 626.86
+root 1200 started 631.10
+root 1300 started 633.48
+root 1400 started 634.51
+target 17 stride 1 off 0 groups 2154217740 pool 71798616772 hits 0 seconds 634.743
+PASS both exhaustive runs exclude 17 and agree on the 9-group totals

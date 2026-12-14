@@ -1,0 +1,2 @@
+PASS 8386560 pairs, 3339585 conflicts, 5046975 compatible
+PASS both searches on 3 positive and 3 negative synthetic cases
