@@ -49,18 +49,41 @@ for path in (ROOT / "logs/release.txt", HERE / "linux.log"):
     print(path.relative_to(ROOT))
     verify_summaries(first, last)
 
-c = (HERE / "run17.log").read_text()
-lines = [line for line in c.splitlines() if line.startswith("T=")]
-require(len(lines) == len(EXPECTED_ROWS), "C case count")
-for line, (k, groups, enough, total, hits) in zip(lines, EXPECTED_ROWS):
-    prefix = (f"T=17 a={k} b={17-k}: first-0 cliques={groups}  sum|Q|={total}  "
-              f"|Q|>=b:{enough}  ")
-    require(line.startswith(prefix) and
-            re.match(rf"cap-feasible:\d+  completions={hits}  nodesA=", line[len(prefix):]),
-            f"C row {k}")
-require("N=12 conflicting pairs=3339585" in c.splitlines() and "FOUND" not in c and
-        "no 12-clique among first-0 words, so no larger first-0 class exists" in c and
-        [x for x in c.splitlines() if x.startswith("RESULT:")] ==
-        ["RESULT: no code of size 17 (all class sizes covered)"], "C result")
-print("PASS C group counts, pool counts and sums, and zero restricted completions")
+
+def counts(lines):
+    start = "N=12 conflicting pairs=3339585"
+    end = ["no 12-clique among first-0 words, so no larger first-0 class exists",
+           "RESULT: no code of size 17 (all class sizes covered)"]
+    require(lines.count(start) == 1 and not any("FOUND" in x for x in lines), "C graph or witness")
+    require([x for x in lines if x.startswith("RESULT:")] == end[1:], "C verdict")
+    rows = [x for x in lines if x.startswith("T=")]
+    i = lines.index(start)
+    require(len(rows) == len(EXPECTED_ROWS) and lines[i:i+7] == [start, *rows, *end],
+            "C case count or order")
+    result = []
+    for row, (k, groups, enough, total, hits) in zip(rows, EXPECTED_ROWS):
+        prefix = (f"T=17 a={k} b={17-k}: first-0 cliques={groups}  sum|Q|={total}  "
+                  f"|Q|>=b:{enough}  ")
+        detail, _, timing = row.rpartition("  ")
+        require(detail.startswith(prefix) and re.fullmatch(
+            rf"cap-feasible:\d+  completions={hits}  nodesA=[1-9]\d* nodesB=\d+  jobs=[1-9]\d*",
+            detail[len(prefix):]) and re.fullmatch(r"\d+\.\ds", timing), f"C row {k}")
+        result.append(detail)
+    return result
+
+
+original_c = (HERE / "run17.log").read_bytes()
+require(sha256(original_c).hexdigest() ==
+        "09e4255e69e00f53ee28a9924779e9c84c77610efe56ab74f1888c14bb40d83d",
+        "original C log digest")
+rerun = (HERE / "run17-1.0.1.log").read_text().splitlines()
+source = sha256((HERE / "indep12.c").read_bytes()).hexdigest()
+require(len(rerun) == 18 and rerun[3:5] == [
+        "Source SHA-256 " + source,
+        "Build cc -O3 -pthread -DN=12 verification/indep12.c -o indep12"] and
+        re.fullmatch(r"Executable SHA-256 [0-9a-f]{64}", rerun[5]) and
+        rerun[6] == "./indep12 run 17 8" and rerun[14] == "Exit status 0" and
+        rerun[-1] == "PASS source and executable SHA-256 unchanged", "C rerun provenance or exit")
+require(counts(original_c.decode().splitlines()) == counts(rerun), "C counts changed")
+print("PASS original and patched C searches agree on all four rows including nodes and jobs")
 print("Compared archived records only. No new search ran.")

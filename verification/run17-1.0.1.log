@@ -1,0 +1,18 @@
+Start UTC 2026-12-14T21:36:57+00:00
+macOS 26.6.2 arm64
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+Source SHA-256 183d65e17d5dd1bf4ee60656588662989549700b95f68dc6da60e3c1e2951fc8
+Build cc -O3 -pthread -DN=12 verification/indep12.c -o indep12
+Executable SHA-256 d2ca58b143152bfe6232902b92bafaf846ce5b1860d06c3bf001a24cf5105c54
+./indep12 run 17 8
+N=12 conflicting pairs=3339585
+T=17 a=9 b=8: first-0 cliques=2154217740  sum|Q|=71798616772  |Q|>=b:2133880827  cap-feasible:1995867003  completions=0  nodesA=15569108457 nodesB=2027868849  jobs=1691  1662.0s
+T=17 a=10 b=7: first-0 cliques=9619828  sum|Q|=159214011  |Q|>=b:8524536  cap-feasible:7807659  completions=0  nodesA=3211523368 nodesB=7814384  jobs=1662  368.0s
+T=17 a=11 b=6: first-0 cliques=7064  sum|Q|=55404  |Q|>=b:4137  cap-feasible:4100  completions=0  nodesA=1065533155 nodesB=4100  jobs=1629  177.5s
+T=17 a=12 b=5: first-0 cliques=0  sum|Q|=0  |Q|>=b:0  cap-feasible:0  completions=0  nodesA=416412960 nodesB=0  jobs=1595  97.3s
+no 12-clique among first-0 words, so no larger first-0 class exists
+RESULT: no code of size 17 (all class sizes covered)
+Exit status 0
+Wall seconds 2306.40
+End UTC 2026-12-14T22:15:23+00:00
+PASS source and executable SHA-256 unchanged

@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-NAME = 'binary-edit-12-5-1.0.0'
+NAME = 'binary-edit-12-5-1.0.1'
 FILES = """
 .gitattributes .gitignore CHANGELOG.md LICENSE.md LICENSES/CC-BY-4.0.txt LICENSES/MIT.txt
 CITATION.cff README.md audit.cpp check.py code16.txt crosscheck.cpp method.md
@@ -22,6 +22,7 @@ verification/test_pruning.py verification/check_extra.py verification/controls.l
 verification/prefix16.log verification/prefix16-witness.txt
 verification/README.md verification/check_logs.py verification/indep12.c
 verification/linux.log verification/rc1-SHA256SUMS verification/run17.log
+verification/run17-1.0.1.log verification/test_indep12.py
 """.split()
 
 
@@ -40,6 +41,9 @@ def package(output):
         raise ValueError('missing full run')
     if b'PASS one concrete upper bound' not in files['logs/lean-example.txt']:
         raise ValueError('missing example check')
+    if not files['verification/run17-1.0.1.log'].endswith(
+            b'PASS source and executable SHA-256 unchanged\n'):
+        raise ValueError('missing C rerun')
     files['SHA256SUMS'] = ''.join(
         f'{sha256(data).hexdigest()}  {name}\n' for name, data in files.items()
     ).encode()

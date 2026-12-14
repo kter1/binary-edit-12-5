@@ -21,7 +21,9 @@
  * Build: cc -O3 -pthread -DN=12 indep12.c -o indep12
  * Usage: ./indep12 selftest
  *        ./indep12 check < codefile        (one word per line, 0/1 characters)
- *        ./indep12 run T threads [amin amax]
+ *        ./indep12 complete T < codefile
+ *        ./indep12 run T threads [amin [amax]]  (1..64 threads)
+ * Input files contain exactly N bits per line. LF and CRLF are supported.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,6 +35,10 @@
 #ifndef N
 #define N 12
 #endif
+#if N < 7 || N > 12
+#error "This verifier supports word lengths 7 through 12"
+#endif
+#define MAX_THREADS 64
 #define D 5
 #define W (1 << N)
 #define H (W / 2)
@@ -101,7 +107,7 @@ static int colourA(const u64 *P, int *ord, int *col) {         /* over first-0 w
 typedef struct {
     int a, b;
     long long cliques, sumQ, enough, capok, completions, nodesA, nodesB;
-    int solA[N + 1], solB[N + 1];
+    int solA[H], solB[H];  /* at most H distinct vertices in each half */
     int verts[H];
     u64 (*ladj)[HW];
     u64 L0[HW];
@@ -213,10 +219,25 @@ static void enumA(Ctx *c, u64 *P, const u64 *Q, int depth, int s0, int s1) {
 typedef struct { int v; u64 P[HW], Q[HW]; } Job;
 static Job *jobs; static int njobs, nextjob, curA, curB;
 static long long tot[7];
+static int completed_jobs;
+
+static void fail(const char *reason) {
+    fprintf(stderr, "%s\n", reason);
+    exit(2);
+}
+
+static Ctx *new_context(void) {
+    Ctx *c = calloc(1, sizeof *c);
+    if (!c) fail("context allocation failed");
+    c->ladj = malloc(H * sizeof *c->ladj);
+    if (!c->ladj) fail("adjacency allocation failed");
+    return c;
+}
+
 static void *worker(void *arg) {
     (void)arg;
-    Ctx *c = calloc(1, sizeof(Ctx));
-    c->ladj = malloc(sizeof(u64) * HW * H);
+    int done = 0;
+    Ctx *c = new_context();
     c->a = curA; c->b = curB;
     for (;;) {
         pthread_mutex_lock(&mu); int j = nextjob++; pthread_mutex_unlock(&mu);
@@ -225,8 +246,10 @@ static void *worker(void *arg) {
         c->solA[0] = jobs[j].v;
         int z = !(jobs[j].v & 1);
         enumA(c, P, jobs[j].Q, 1, z, !z);
+        done++;
     }
     pthread_mutex_lock(&mu);
+    completed_jobs += done;
     tot[0] += c->cliques; tot[1] += c->sumQ; tot[2] += c->enough; tot[3] += c->capok;
     tot[4] += c->completions; tot[5] += c->nodesA; tot[6] += c->nodesB;
     pthread_mutex_unlock(&mu);
@@ -238,7 +261,9 @@ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 static int run(int T, int nt, int amin, int amax) {
     int found_any = 0, exhausted = 0;
     jobs = malloc(sizeof(Job) * H);
+    if (!jobs) fail("job allocation failed");
     for (int a = amin; a <= amax; a++) {
+        completed_jobs = 0;
         int b = T - a;
         if (b > a || b < 0) { printf("skip a=%d (b=%d)\n", a, b); continue; }
         curA = a; curB = b; njobs = 0; nextjob = 0; memset(tot, 0, sizeof tot);
@@ -253,16 +278,23 @@ static int run(int T, int nt, int amin, int amax) {
             jb->v = v;
             for (int k = 0; k < HW; k++) { jb->P[k] = P[k] & N0[v][k]; jb->Q[k] = N1[v][k]; }
         }
-        pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, (size_t)64 << 20);
-        pthread_t th[64];
-        for (int i = 0; i < nt; i++) if (pthread_create(&th[i], &at, worker, NULL)) { fprintf(stderr, "thread failed\n"); exit(1); }
-        for (int i = 0; i < nt; i++) pthread_join(th[i], NULL);
+        pthread_attr_t at;
+        if (pthread_attr_init(&at) || pthread_attr_setstacksize(&at, (size_t)64 << 20))
+            fail("thread setup failed");
+        pthread_t th[MAX_THREADS];
+        for (int i = 0; i < nt; i++)
+            if (pthread_create(&th[i], &at, worker, NULL)) fail("thread creation failed");
+        if (pthread_attr_destroy(&at)) fail("thread attribute cleanup failed");
+        for (int i = 0; i < nt; i++)
+            if (pthread_join(th[i], NULL)) fail("thread join failed");
+        if (completed_jobs != njobs) fail("incomplete search");
         printf("T=%d a=%d b=%d: first-0 cliques=%lld  sum|Q|=%lld  |Q|>=b:%lld  cap-feasible:%lld  completions=%lld  nodesA=%lld nodesB=%lld  jobs=%d  %.1fs\n",
                T, a, b, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], njobs, now() - t0);
         fflush(stdout);
         if (tot[4]) found_any = 1;
         if (tot[0] == 0) { exhausted = 1; printf("no %d-clique among first-0 words, so no larger first-0 class exists\n", a); break; }
     }
+    free(jobs);
     if (found_any) printf("RESULT: a code of size %d exists\n", T);
     else if (exhausted && amin == (T + 1) / 2) printf("RESULT: no code of size %d (all class sizes covered)\n", T);
     else printf("RESULT: no completion in the requested range of a (not a full proof)\n");
@@ -293,15 +325,32 @@ static int selftest(void) {
     return bad ? 1 : 0;
 }
 
-static int check(void) {
-    int words[W], n = 0; char line[256];
-    while (fgets(line, sizeof line, stdin)) {
-        int w = 0, len = 0;
-        for (char *p = line; *p; p++) if (*p == '0' || *p == '1') { w = 2 * w + (*p - '0'); len++; }
-        if (len == 0) continue;
-        if (len != N) { printf("bad length %d\n", len); return 1; }
-        words[n++] = w;
+/* Never accumulate more than N bits or store more than W words. */
+static int read_words(int words[W]) {
+    int n = 0, len = 0, w = 0;
+    for (;;) {
+        int ch = getchar();
+        if (ch == '\r') {
+            ch = getchar();
+            if (ch != '\n') fail("expected LF after CR");
+        }
+        if (ch == EOF || ch == '\n') {
+            if (ch == EOF && len == 0) break;
+            if (len != N || n >= W) fail("invalid word length or too many words");
+            words[n++] = w;
+            len = w = 0;
+            if (ch == EOF) break;
+        } else {
+            if ((ch != '0' && ch != '1') || len >= N) fail("invalid binary word");
+            w = 2 * w + (ch - '0');
+            len++;
+        }
     }
+    if (ferror(stdin) || !n) fail("empty input or read failure");
+    return n;
+}
+
+static int check(const int *words, int n) {
     int mind = 99, bad = 0, hist[N + 1] = {0};
     for (int i = 0; i < n; i++)
         for (int j = i + 1; j < n; j++) {
@@ -319,41 +368,70 @@ static int check(void) {
 
 /* Fix A = the first-0 words of a given code, then search for b = T - |A| first-1 words
  * under the same caps as the full search (a = |A| must be a largest class). */
-static int complete(int T) {
-    int words[W], n = 0; char line[256];
-    while (fgets(line, sizeof line, stdin)) {
-        int w = 0, len = 0;
-        for (char *p = line; *p; p++) if (*p == '0' || *p == '1') { w = 2 * w + (*p - '0'); len++; }
-        if (len == N) words[n++] = w;
-    }
-    Ctx *c = calloc(1, sizeof(Ctx)); c->ladj = malloc(sizeof(u64) * HW * H);
+static int complete(int T, const int *words, int n) {
+    Ctx *c = new_context();
     u64 Q[HW]; for (int k = 0; k < HW; k++) Q[k] = ~(u64)0;
     int a = 0, s0 = 0, s1 = 0;
     for (int i = 0; i < n; i++) if (words[i] < H) {
-        for (int j = 0; j < a; j++) if (!getb(N0[words[i]], c->solA[j])) { printf("A is not a clique\n"); return 1; }
+        if (a >= H || a >= T) fail("too many first-0 words");
+        for (int j = 0; j < a; j++) if (!getb(N0[words[i]], c->solA[j])) {
+            free(c->ladj); free(c);
+            printf("A is not a clique\n");
+            return 1;
+        }
         c->solA[a++] = words[i];
         for (int k = 0; k < HW; k++) Q[k] &= N1[words[i]][k];
         if (words[i] & 1) s1++; else s0++;
     }
+    if (a < (T + 1) / 2) fail("first-0 class cannot be largest");
     c->a = a; c->b = T - a;
     leaf(c, Q, s0, s1);
     printf("fixed first-0 class of %d words, T=%d: completions=%lld (|Q| >= b: %lld)\n", a, T, c->completions, c->enough);
+    free(c->ladj); free(c);
     return 0;
 }
 
+/* All upper limits are <= W. Check each digit before multiplication. */
+static int number(const char *s, int low, int high) {
+    if (!*s) fail("missing number");
+    int v = 0;
+    for (; *s; s++) {
+        if (*s < '0' || *s > '9') fail("expected a decimal integer");
+        int digit = *s - '0';
+        if (v > high / 10 || (v == high / 10 && digit > high % 10))
+            fail("number out of range");
+        v = 10 * v + digit;
+    }
+    if (v < low) fail("number out of range");
+    return v;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: see header\n"); return 2; }
-    build();
-    if (!strcmp(argv[1], "selftest")) return selftest();
-    if (!strcmp(argv[1], "check")) return check();
-    if (!strcmp(argv[1], "complete") && argc >= 3) return complete(atoi(argv[2]));
-    if (!strcmp(argv[1], "run") && argc >= 4) {
-        int T = atoi(argv[2]), nt = atoi(argv[3]);
-        int amin = argc > 4 ? atoi(argv[4]) : (T + 1) / 2;
-        int amax = argc > 5 ? atoi(argv[5]) : W;
+    if (argc == 2 && !strcmp(argv[1], "selftest")) {
+        build();
+        return selftest();
+    }
+    if (argc == 2 && !strcmp(argv[1], "check")) {
+        int words[W];
+        int n = read_words(words);
+        return check(words, n);
+    }
+    if (argc == 3 && !strcmp(argv[1], "complete")) {
+        int T = number(argv[2], 1, W);
+        int words[W];
+        int n = read_words(words);
+        build();
+        return complete(T, words, n);
+    }
+    if (argc >= 4 && argc <= 6 && !strcmp(argv[1], "run")) {
+        int T = number(argv[2], 1, W), nt = number(argv[3], 1, MAX_THREADS);
+        int first = (T + 1) / 2;
+        int amin = argc > 4 ? number(argv[4], first, T) : first;
+        int amax = argc > 5 ? number(argv[5], amin, T) : T;
+        build();
         printf("N=%d conflicting pairs=%lld\n", N, conflicts);
         return run(T, nt, amin, amax);
     }
-    fprintf(stderr, "bad arguments\n");
+    fprintf(stderr, "usage: see header\n");
     return 2;
 }
