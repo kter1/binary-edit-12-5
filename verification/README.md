@@ -2,6 +2,8 @@
 
 Section 8 and Table 4 compare the two C++ searches across operating systems. The third search uses a separate C implementation. All runs were conducted within this project. They share the coloring argument of Lemma 2. The [separate Lean proof](../formal/README.md) verifies the unrestricted theorem using `native_decide`. External replication remains unconfirmed.
 
+**First runs.** After each of the original [prefix](../logs/prefix.txt) and [suffix](../logs/suffix.txt) searches printed its final counts, the shell wrapper failed while assigning a read-only variable. A [clean rerun](../logs/reproduction.txt) bypassed the wrapper. Both solvers exited successfully and reproduced those counts.
+
 ## Identify the inputs
 
 The [macOS log](../logs/release.txt) records Apple Clang 16 on arm64. The [Linux log](linux.log) records GCC 12.2.0 and Python 3.12.16 in a Debian 12 container on an arm64 Linux VM on the same Mac. Each search used six threads. Search times in Table 4 exclude graph construction. The Linux harness took 1,781 seconds including compilation and controls.
@@ -97,3 +99,7 @@ diff -u verification/controls.log "$work/controls.log"
 - [Direct comparison](plain.cpp) fixes the initial two Table 1 words. It enumerates all 5,822,777 nine-sets containing them in the zero-prefix class by taking the remaining seven in increasing order. It uses the original distance function and checks every reversed adjacency against the separately built suffix graph. Each group gives the actual prefix completion routine an opposite-class pool. The suffix routine receives the full common neighborhood after reversal, including both endings, independently of the deletions along a suffix branch.
 - For each pool a direct recursion tries increasing sequences until it finds the requested size or exhausts the candidates. Both solver answers are checked individually at sizes seven and eight. The 23,291,108 answers agreed. For each choice of pool, 47 groups admit seven extra words and none admits eight. The test covers one specified family. The remaining groups still rely on the exhaustive programs.
 - [Fault test](test_pruning.py) checks the original routines on the first nine Table 1 words, then compiles two temporary variants. Each sets aside one extra color in one routine. Both must fail on the known positive input at the expected routine. The altered copies are never used for a reported search.
+
+## Prior work
+
+A [search of the literature and public repositories](https://github.com/kter1/binary-edit-12-5/blob/v2.0.0/README.md#context-and-scope) on 14 December 2026 found no earlier determination of E₂(12,5) in the sources checked. Unpublished or unindexed results may exist. Historical priority remains unconfirmed.
