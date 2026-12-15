@@ -30,7 +30,7 @@ Require a successful exit and the line `PASS fresh prefix and suffix searches bo
 
 ## Separate search in C
 
-Claude wrote the separate C implementation and ran the [original search](run17.log) using the source at commit `acc6cf4eabfecefb2246b205f3db60131370b8b5` (source SHA-256 `fca7a2d34331d78131129b8fcb2f4f65971441231be6e84d13989b48a61a9513`). That driver could report an exclusion if given zero workers. The recorded run used eight workers and visited search nodes at every class size.
+Another AI assistant wrote the separate C implementation and ran the [original search](run17.log) using the source at commit `acc6cf4eabfecefb2246b205f3db60131370b8b5` (source SHA-256 `fca7a2d34331d78131129b8fcb2f4f65971441231be6e84d13989b48a61a9513`). That driver could report an exclusion if given zero workers. The recorded run used eight workers and visited search nodes at every class size.
 
 Codex revised the driver and repeated the full search. The [revised program](indep12.c) rejects invalid numbers and malformed word files, checks thread setup and joins, and requires the number of completed jobs to match the number scheduled for each class size. The search recurrences and coloring rules are unchanged. The [v1.0.1 full run](run17-1.0.1.log) used Apple Clang 16 on macOS with eight workers and exited successfully after 2,306.40 seconds of wall time. All four rows agree with the original on every count, including search nodes and jobs. The log records the source and executable hashes and the exit status. The executable hash identifies this local build and may vary across builds.
 

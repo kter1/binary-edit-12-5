@@ -99,7 +99,7 @@ The individual prefix and suffix logs come from the first runs. After each solve
 
 The [OEIS source for A230381](https://github.com/oeis/oeisdata/blob/main/seq/A230/A230381.seq) lists the corresponding sequence through length 11. [Wang’s ternary study](https://github.com/XiaTiaoQAQ/ternary-edit-code-6-3-lean/tree/v1.0.0) uses related prefix and completion searches for a different alphabet and distance. A literature and repository search on 14 December 2026 found no earlier determination of this exact case. Unindexed or unpublished results may exist.
 
-**AI assistance.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
+**AI assistance.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Another AI assistant wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
 
 ## Citation and reuse
 
