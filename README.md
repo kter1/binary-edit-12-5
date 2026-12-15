@@ -119,6 +119,8 @@ The [OEIS source for A230381](https://github.com/oeis/oeisdata/blob/main/seq/A23
 
 ## Citation and reuse
 
+[Version DOI](https://doi.org/10.5281/zenodo.25242112) · [GitHub release v2.0.0](https://github.com/kter1/binary-edit-12-5/releases/tag/v2.0.0)
+
 [All versions](https://doi.org/10.5281/zenodo.25214975) · [Earlier publication v1.0.2](https://doi.org/10.5281/zenodo.25214976)
 
 kter1 (2026). *A sharp bound for binary length-12 codes correcting two edits*. Research note and verification software, version 2.0.0. See [CITATION.cff](CITATION.cff) and the [version history](CHANGELOG.md).

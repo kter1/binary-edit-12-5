@@ -2,7 +2,7 @@
 
 *kter1*
 
-Version 2.0.0  ·  Formal verification edition  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Version 2.0.0  ·  [DOI 10.5281/zenodo.25242112](https://doi.org/10.5281/zenodo.25242112)  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 > **Abstract.** The largest binary length-12 code with minimum Levenshtein distance at least five has 16 words. A construction of size 16 was known. The earlier edition [8] lowered the tabulated upper bound from 18 to 16 by excluding a code of size 17. We formally verify both bounds in Lean 4 using native_decide for the exhaustive upper bound. The kernel checks the construction. The upper bound additionally relies on the compiler, native toolchain and runtime. Two C++ searches and a separate C search agree.
 
@@ -293,7 +293,7 @@ The original search used an Apple M2 with 16 GiB of RAM on macOS. The same insta
 
 **Additional check.** On the same Mac we recompiled the generated C for Engine and Jobs with Apple Clang 16 at -O2. Parts 000, 128 and 255 passed fresh evaluation. This sample shares the Lean compiler and runtime with the full run. See formal/sample_macos.log.
 
-**Archive.** The companion file **binary-edit-12-5-2.0.0.zip** includes the paper, proofs, inputs, programs and logs. See [github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5) and the [Zenodo version history](https://doi.org/10.5281/zenodo.25214975). Below are the original computation commit and eight SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls, Lean search, Lean assembly).
+**Archive.** The companion file **binary-edit-12-5-2.0.0.zip** includes the paper, proofs, inputs, programs and logs. See [github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5), [release v2.0.0](https://github.com/kter1/binary-edit-12-5/releases/tag/v2.0.0) and the [Zenodo version history](https://doi.org/10.5281/zenodo.25214975). Below are the original computation commit and eight SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls, Lean search, Lean assembly).
 
 ```
 bc0a60ae7c444757f0a8aacf7cc976acf2fa219a

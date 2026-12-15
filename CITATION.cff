@@ -16,6 +16,8 @@ keywords:
   - Lean
 preferred-citation:
   type: report
+  doi: "10.5281/zenodo.25242112"
+  url: "https://doi.org/10.5281/zenodo.25242112"
   authors:
     - family-names: "kter1"
   title: "A sharp bound for binary length-12 codes correcting two edits"
