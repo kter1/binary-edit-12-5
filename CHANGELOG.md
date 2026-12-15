@@ -1,13 +1,9 @@
 # Version history
 
-## Unreleased
-
-- Reworded the AI disclosure in the note and documentation. The results, code, proofs and logs are unchanged from the archived version 1.0.2.
-
 ## 1.0.2 · Publication edition
 
 - Clarified the common hardware, branch orders, partition counts and scope of the Lean result. Added instructions for the separate C search to the note.
-- Credited the AI assistant that wrote and ran the original C implementation, and identified the revised driver and rerun. Updated the disclosure of other AI assistance.
+- Credited Claude for the original C implementation and run, and identified the revised driver and rerun. Updated the disclosure of other AI assistance.
 - Replaced two obsolete folder references in the C header comment. The compiled verifier matched the executable hash in the v1.0.1 full-run log on the original machine. The C++ programs, Lean files, construction and all earlier logs are unchanged.
 - Added a [branch-order comparison](verification/branch_order.cpp) and a check that recovers the exact v1.0.1 C file in memory before checking its recorded digest.
 

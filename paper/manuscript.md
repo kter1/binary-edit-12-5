@@ -240,7 +240,7 @@ b009c92fdd3a2a50bd3273065e2371e669ca01c9be0d86dfe1050ad0d8968615
 a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
 ```
 
-**Disclosure.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Another AI assistant wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
+**Disclosure.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
 
 ## References
 
