@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-NAME = 'binary-edit-12-5-1.0.2'
+NAME = 'binary-edit-12-5-2.0.0'
 FILES = """
 .gitattributes .gitignore CHANGELOG.md LICENSE.md LICENSES/CC-BY-4.0.txt LICENSES/MIT.txt
 CITATION.cff README.md audit.cpp check.py code16.txt crosscheck.cpp method.md
@@ -16,7 +16,7 @@ lean/Branch.lean lean/Geometry.lean lean/LOWER.md lean/Lower.lean lean/OneLeaf.l
 lean/README.md lean/Reduction.lean lean/lean-toolchain lean/verify.py
 logs/audit.txt logs/controls.txt logs/lean.txt logs/lean-example.txt logs/prefix.txt
 logs/release.txt logs/reproduction.txt logs/review.txt logs/suffix.txt
-output/pdf/binary-edit-12-5.pdf paper/manuscript.md paper/render.py
+output/pdf/binary-edit-12-5.pdf paper/manuscript.md paper/render.py paper/check_pdf.py
 verification/short.py verification/partitions.py verification/plain.cpp
 verification/branch_order.cpp
 verification/test_pruning.py verification/check_extra.py verification/controls.log
@@ -24,7 +24,38 @@ verification/prefix16.log verification/prefix16-witness.txt
 verification/README.md verification/check_logs.py verification/indep12.c
 verification/linux.log verification/rc1-SHA256SUMS verification/run17.log
 verification/run17-1.0.1.log verification/test_indep12.py
-""".split()
+formal/README.md
+formal/STATUS.md
+formal/assemble.py
+formal/audit.py
+formal/sample_macos.sh
+formal/sample_macos.log
+formal/checks/Claim.lean
+formal/code16.txt
+formal/compile
+formal/data/bans.txt
+formal/data/order.txt
+formal/lean/AllChunks.lean
+formal/lean/Assemble.lean
+formal/lean/Branch.lean
+formal/lean/Controls.lean
+formal/lean/Engine.lean
+formal/lean/Evidence.lean
+formal/lean/Exact.lean
+formal/lean/Geometry.lean
+formal/lean/Jobs.lean
+formal/lean/Lower.lean
+formal/lean/NativeTable.lean
+formal/lean/Reduction.lean
+formal/lean/Sound.lean
+formal/lean/Validate.lean
+formal/lean/lean-toolchain
+formal/run.py
+formal/search.log
+formal/table
+formal/verification.log
+formal/verify.sh
+""".split() + [f"formal/lean/Shard{i:03d}.lean" for i in range(256)]
 
 
 def package(output):
@@ -45,12 +76,20 @@ def package(output):
     if not files['verification/run17-1.0.1.log'].endswith(
             b'PASS source and executable SHA-256 unchanged\n'):
         raise ValueError('missing C rerun')
+    if files['formal/code16.txt'] != files['code16.txt']:
+        raise ValueError('formal witness mismatch')
+    for name in ('Lower','Branch','Reduction','Geometry'):
+        if files['formal/lean/'+name+'.lean'] != files['lean/'+name+'.lean']:
+            raise ValueError('formal module mismatch ' + name)
+    if not files['formal/verification.log'].endswith(
+            b'PASS Edit12.binary_edit_12_5, full maximum 16, using native_decide\n'):
+        raise ValueError('missing formal proof record')
     files['SHA256SUMS'] = ''.join(
         f'{sha256(data).hexdigest()}  {name}\n' for name, data in files.items()
     ).encode()
     with ZipFile(output, 'x') as archive:
         for name, data in sorted(files.items()):
-            info = ZipInfo(NAME + '/' + name, date_time=(2026, 12, 14, 0, 0, 0))
+            info = ZipInfo(NAME + '/' + name, date_time=(2026, 12, 15, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)

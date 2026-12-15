@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+ulimit -c 0
+cd "$(dirname "$0")/lean"
+export LEAN_PATH="$PWD/../work"
+sh ../compile Lower Branch Reduction Geometry Validate
+case $(uname) in Darwin) ext=dylib ;; *) ext=so ;; esac
+lib="$LEAN_PATH/libValidate.$ext"
+leanc -shared ../work/Lower.o ../work/Branch.o ../work/Reduction.o ../work/Geometry.o ../work/Engine.o ../work/Jobs.o ../work/Validate.o -o "$lib"
+lean -j1 -DwarningAsError=true --plugin="$lib=initialize_Validate" -o ../work/NativeTable.olean ./NativeTable.lean

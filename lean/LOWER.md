@@ -14,4 +14,4 @@ The proof computes a score by the Wagner-Fischer recurrence. The lemma `one_step
 
 The kernel checks both the finite comparisons (`check_code`) and agreement of the rendered list with the supplied file contents (`code16_txt`) via `decide +kernel`. The lower-bound theorem requires no assumption about a C++ executable, the runtime of a search, or the trustworthiness of a log.
 
-This file establishes the construction and general metric lemmas. It does **not** exclude a code of size 17. That exclusion still requires the exhaustive computation described in the paper.
+This module establishes the construction and general metric lemmas. The [full proof](../formal/README.md) excludes size 17.

@@ -49,7 +49,7 @@ def main():
     print("PASS construction, metric lemmas, majority and conditional pruning proof")
     if args.example:
         print("PASS one concrete upper bound for codes containing Table 1's first nine words")
-    print("No formal exclusion tree for size 17 is supplied.")
+    print("For the complete theorem using native_decide run sh formal/verify.sh 6 from the archive root.")
 
 
 if __name__ == "__main__":

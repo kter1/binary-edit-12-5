@@ -1,0 +1,19 @@
+Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+Target: arm64-apple-darwin25.6.0
+Engine and Jobs freshly compiled using Apple clang 16, -O2. Linker via leanc.
+PASS new native evaluation of part 255 in 166 seconds
+PASS new native evaluation of part 128 in 324 seconds
+PASS new native evaluation of part 000 in 440 seconds
+'Edit12.Engine.passed000' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ passed000._native.native_decide.ax_1_1]
+'Edit12.Engine.passed128' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ passed128._native.native_decide.ax_1_1]
+'Edit12.Engine.passed255' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ passed255._native.native_decide.ax_1_1]

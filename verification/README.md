@@ -1,12 +1,12 @@
 # Evidence for the upper bound
 
-Section 8 and Table 4 compare the two C++ searches across operating systems. The third search uses a separate C implementation. All runs were conducted within this project. They share the coloring argument of Lemma 2. An outside replication and a formal certificate for the full search remain open.
+Section 8 and Table 4 compare the two C++ searches across operating systems. The third search uses a separate C implementation. All runs were conducted within this project. They share the coloring argument of Lemma 2. The [separate Lean proof](../formal/README.md) verifies the unrestricted theorem using `native_decide`. External replication remains unconfirmed.
 
 ## Identify the inputs
 
 The [macOS log](../logs/release.txt) records Apple Clang 16 on arm64. The [Linux log](linux.log) records GCC 12.2.0 and Python 3.12.16 in a Debian 12 container on an arm64 Linux VM on the same Mac. Each search used six threads. Search times in Table 4 exclude graph construction. The Linux harness took 1,781 seconds including compilation and controls.
 
-The Linux rerun used the unmodified archive `binary-edit-12-5-1.0.0-rc1.zip`, SHA-256 `8768e8a8d02833ef3d7bd5696134198ce8a45733d9a624c1599c1909a13ecb77`. The transcript records the archive digest, all 39 file checks before execution and a final integrity check. The [original manifest](rc1-SHA256SUMS) allows comparison with this version. The only changed files from that list are the README, citation, packaging script, manuscript, PDF and renderer. This directory is new. The C program ran separately on macOS.
+The Linux rerun used the unmodified archive `binary-edit-12-5-1.0.0-rc1.zip`, SHA-256 `8768e8a8d02833ef3d7bd5696134198ce8a45733d9a624c1599c1909a13ecb77`. The transcript records the archive digest, all 39 file checks before execution and a final integrity check. The [original manifest](rc1-SHA256SUMS) allows comparison with this version. Of those 39 files, 28 remain identical. The 11 revisions cover the documentation, citation, packaging script, manuscript, PDF, renderer and short Lean driver. The [log checker](check_logs.py) tests the exact list of differences and checks the five revised guide and driver hashes introduced in version 2.0.0. The C program ran separately on macOS.
 
 ## Compare the logs or rerun the searches
 

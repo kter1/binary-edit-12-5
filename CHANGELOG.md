@@ -1,5 +1,12 @@
 # Version history
 
+## 2.0.0 · Formal verification in Lean 4
+
+- Proved [Edit12.binary_edit_12_5](formal/lean/Exact.lean) for every valid code, without fixing any words. Version 1.0.2 reported the same value and contained a partial formalization.
+- Added a pure Lean search, a proof of its pruning and coverage rules, two finite input checks and 256 search checks. The latter 258 computations use `native_decide` and trust the native compilation chain and runtime.
+- Added a reproducible build, [run evidence](formal/STATUS.md) and an explicit check of the full statement. Sections 10 to 12 of the paper describe the proof, computational assumptions and archive. Added a [source audit](formal/audit.py), [PDF comparison](paper/check_pdf.py) and an explicit opt-in for resuming a cached build.
+- Retained the original construction, C and C++ search code, historical run logs and five earlier Lean modules. The numerical bound is unchanged.
+
 ## 1.0.2 · Publication edition
 
 - Clarified the common hardware, branch orders, partition counts and scope of the Lean result. Added instructions for the separate C search to the note.

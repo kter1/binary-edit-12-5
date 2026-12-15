@@ -19,7 +19,7 @@ for face, family in [('Text','Georgia'), ('Sans','Arial'), ('Mono','Courier New'
         pdfmetrics.registerFont(TTFont(face + suffix, str(FONTS / (family + variant + '.ttf'))))
     pdfmetrics.registerFontFamily(face, normal=face, bold=face+'B', italic=face+'I', boldItalic=face+'BI')
 
-# The Lean quantifier and membership signs are absent from Courier New.
+# Use a Unicode fallback for logical symbols and a single text object per line.
 pdfmetrics.registerFont(TTFont('Logic', str(FONTS / 'Arial Unicode.ttf')))
 
 INK = HexColor('#162537')
@@ -32,13 +32,13 @@ OUT = BASE.parent/'output'/'pdf'/'binary-edit-12-5.pdf'
 OUT.parent.mkdir(exist_ok=True, parents=True)
 pages = (BASE/'manuscript.md').read_text().strip().split('\n---\n')
 # Anchor the PDF metadata to the version date for reproducible builds.
-os.environ['SOURCE_DATE_EPOCH'] = str(int(datetime(2026, 12, 14, 12, tzinfo=timezone.utc).timestamp()))
+os.environ['SOURCE_DATE_EPOCH'] = str(int(datetime(2026, 12, 15, 12, tzinfo=timezone.utc).timestamp()))
 c = Canvas(str(OUT), pagesize=(612,792), invariant=1)
 c.setTitle(pages[0].splitlines()[0][2:])
 author = pages[0].split('\n\n')[1].strip('*')
 c.setAuthor(author)
 c.setCreator('Research note renderer')
-c.setSubject('Computational coding theory')
+c.setSubject('Formal verification of a binary edit-code bound in Lean 4')
 
 def rule(y, color=LINE, thickness=0.6):
     c.setStrokeColor(color)
@@ -76,13 +76,15 @@ def block(y,lines,page):
             for j,w in enumerate(line.split()):
                 text(X+(j+.5)*W/4,y-17-dy*i,w,'MonoB',mono,INK,'center')
         else:
-            pos = X+10
-            for part in re.findall(r'[∀∈]|[^∀∈]+', line):
-                font = 'Logic' if part in ('∀','∈') else 'MonoB'
+            lineobj = c.beginText(X+10,y-16-dy*i)
+            lineobj.setFillColor(INK)
+            for part in re.findall(r'[∀∈∃∧]|[^∀∈∃∧]+', line):
+                font = 'Logic' if part in ('∀','∈','∃','∧') else 'MonoB'
                 assert all(ord(ch) in pdfmetrics.getFont(font).face.charToGlyph for ch in part), part
-                text(pos, y-16-dy*i, part, font, mono)
-                pos += pdfmetrics.stringWidth(part, font, mono)
-            assert pos < X+W-8, line
+                lineobj.setFont(font,mono)
+                lineobj.textOut(part)
+            assert lineobj.getX() < X+W-8, line
+            c.drawText(lineobj)
     return y-h-10
 
 def table(y,lines):
@@ -108,10 +110,10 @@ def table(y,lines):
 
 def page(n,src,body,lead,gap):
     text(X,756,'CODING THEORY     /     RESEARCH NOTE','SansB',8.5,TEAL)
-    text(X+W,756,'1.0.2     /     14 DECEMBER 2026','SansB',8.5,MUTED,'right')
+    text(X+W,756,'2.0.0     /     15 DECEMBER 2026','SansB',8.5,MUTED,'right')
     rule(746,TEAL,1)
     rule(43)
-    text(X,28,'Companion archive     /     binary-edit-12-5-1.0.2.zip','Sans',8.8,MUTED)
+    text(X,28,'Companion archive     /     binary-edit-12-5-2.0.0.zip','Sans',8.8,MUTED)
     text(X+W,28,f'{n}   /   {len(pages)}','SansB',8.8,TEAL,'right')
     y=731
     for b in src.strip().split('\n\n'):
@@ -144,7 +146,7 @@ def page(n,src,body,lead,gap):
     c.showPage()
     return y
 
-settings=[(11.0,15.7,8),(10.8,15.1,7),(10.6,14.6,7),(10.8,15.2,7),(10.6,14.6,7),(10.3,13.9,6),(10.5,14.2,7)]
+settings=[(11.0,15.7,8),(10.8,15.1,7),(10.6,14.6,7),(10.8,15.2,7),(10.6,14.6,7),(10.3,13.9,6),(10.6,14.5,7),(10.6,14.5,7),(10.7,14.7,7)]
 ends=[page(i,s,*cfg) for i,(s,cfg) in enumerate(zip(pages,settings),1)]
 c.save()
 if len(pages)!=len(settings) or min(ends)<49:

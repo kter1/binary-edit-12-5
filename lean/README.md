@@ -1,4 +1,6 @@
-# What Lean proves
+# Earlier kernel-only checks
+
+This directory preserves the five proof modules from version 1.0.2. For the unrestricted theorem in version 2.0.0, see [formal/README.md](../formal/README.md) and run `sh formal/verify.sh 6` from the archive root. That proof additionally uses `native_decide`.
 
 Run `python3 -B lean/verify.py` from the parent directory with Lean 4.31.0 available. The script builds four modules in an empty temporary directory, treats warnings as errors, checks the printed axiom lists and replays the declarations with the toolchain's `leanchecker`. No Mathlib or external Lean packages are required. See [the run log](../logs/lean.txt).
 
@@ -26,10 +28,10 @@ The theorem `upper_of_tree` in [Reduction.lean](Reduction.lean) proves the follo
 
     UpperCertificate → ∀ s : List Word, valid s → s.length ≤ 16
 
-Here `UpperCertificate` requires a proof of `Refute compatible endsZero (fun x => x.length = 12) 17 9`. **That premise has not been proved.** The C++ programs return decisions and summary counts. They do not produce a Lean proof term or a verified trace. No file treats a program exit, a log, or a checksum as an axiom. The formal work neither establishes the absence of a 17-word code nor verifies the C++ implementations.
+The premise `UpperCertificate` requires a proof of `Refute compatible endsZero (fun x => x.length = 12) 17 9`. The new [search soundness theorem](../formal/lean/Sound.lean) supplies it from checked graph data and all 256 search results. No C++ log enters the proof.
 
 ## Trust and reproduction
 
-The script requires all reported dependencies to lie in the set `propext`, `Classical.choice`, `Quot.sound`. These are standard Lean axioms. The project uses no admitted proofs, custom axioms or native evaluation for its finite checks. The declaration replay uses Lean's own kernel. It is an additional check within the same toolchain.
+The script requires all reported dependencies to lie in the set `propext`, `Classical.choice`, `Quot.sound`. These are standard Lean axioms. These five modules use kernel evaluation for their finite checks. The declaration replay uses Lean's own kernel. It is an additional check within the same toolchain.
 
 The lower bound can be checked separately with `cd lean` followed by `lean ./Lower.lean`. Use the complete directory structure so that the file inclusion can locate the witness.

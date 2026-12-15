@@ -22,10 +22,19 @@ require(sha256(manifest).hexdigest() ==
 original = [line.split("  ", 1) for line in manifest.decode().splitlines()]
 changed = {path for digest, path in original
            if sha256((ROOT / path).read_bytes()).hexdigest() != digest}
-require(changed == {"CITATION.cff", "README.md", "package.py", "paper/render.py",
+revised = {
+    "benchmark/README.md": "9459fb93c799477f3d4d05835f5a15f6f3925f0aea2c7302a66153bf9b7462e9",
+    "method.md": "fe225eeec8cb00da63a57e98453445614fe67f28c212df7ffda43e4c5aebf6fb",
+    "lean/README.md": "2668577854448fa471138b53611c1b1d390c733d1b3a92a0f2c4b4fe23c66bf2",
+    "lean/LOWER.md": "47cfa2d7ecd3c5e4e9285127c9ab183a44382c0e8ade5dbe3522273e752a65e0",
+    "lean/verify.py": "1577d6dd1bc52e5b8364a602abdeec99d8a94ebd36403340fe8750c87b2e9df7",
+}
+require(all(sha256((ROOT / p).read_bytes()).hexdigest() == h for p, h in revised.items()),
+        "revised guides and short Lean driver")
+require(changed == set(revised) | {"CITATION.cff", "README.md", "package.py", "paper/render.py",
                     "paper/manuscript.md", "output/pdf/binary-edit-12-5.pdf"},
         "unexpected difference from RC1")
-print("PASS all 33 unchanged RC1 files match, including the full search inputs")
+print("PASS all 28 unchanged RC1 files match, including the full search inputs")
 
 for path in (ROOT / "logs/release.txt", HERE / "linux.log"):
     log = path.read_text()

@@ -5,9 +5,9 @@ repository-code: "https://github.com/kter1/binary-edit-12-5"
 title: "A sharp bound for binary length-12 codes correcting two edits"
 authors:
   - family-names: "kter1"
-version: "1.0.2"
+version: "2.0.0"
 license: MIT
-abstract: "Verification software for the computer-assisted determination of E₂(12,5). Two exhaustive C++ searches exclude size 17. A separate C implementation agrees. Lean checks the lower bound, supporting results and one fixed-nine case."
+abstract: "Formal verification of E₂(12,5) = 16 in Lean 4 using native_decide. The construction is kernel checked. The unrestricted upper bound uses native_decide for 258 computations, relying on the compiler, native toolchain and runtime."
 keywords:
   - coding theory
   - Levenshtein distance
@@ -16,12 +16,10 @@ keywords:
   - Lean
 preferred-citation:
   type: report
-  doi: "10.5281/zenodo.25214976"
-  url: "https://doi.org/10.5281/zenodo.25214976"
   authors:
     - family-names: "kter1"
   title: "A sharp bound for binary length-12 codes correcting two edits"
-  version: "1.0.2"
+  version: "2.0.0"
   year: 2026
   license: CC-BY-4.0
-  notes: "Research note and accompanying reproducibility archive. The general upper bound is computational."
+  notes: "Research note and accompanying reproducibility archive. The full Lean proof uses native_decide."

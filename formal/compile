@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/lean"
+export LEAN_PATH="$PWD/../work"
+for f in "$@"; do
+  lean -j1 -DwarningAsError=true -o "../work/$f.olean" -c "../work/$f.c" "./$f.lean"
+  leanc -O3 -DLEAN_EXPORTING -c "../work/$f.c" -o "../work/$f.o"
+done

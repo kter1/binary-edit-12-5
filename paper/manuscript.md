@@ -2,9 +2,9 @@
 
 *kter1*
 
-Version 1.0.2  ·  [DOI 10.5281/zenodo.25214976](https://doi.org/10.5281/zenodo.25214976)  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Version 2.0.0  ·  Formal verification edition  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-> **Abstract.** The maximum size of a binary length-12 code with minimum Levenshtein distance five is 16. A code of size 16 was known. We lower the tabulated upper bound from 18 to 16 by excluding a code of size 17. One search enumerates majority classes by first bit. A second selects nine words with the same last bit and allows either last bit for the remaining eight. Each search gave the same counts with Clang on macOS and GCC in a Linux virtual machine on the same Mac. Lean verifies the construction and parts of the argument. The general upper bound rests on computation.
+> **Abstract.** The largest binary length-12 code with minimum Levenshtein distance at least five has 16 words. A construction of size 16 was known. The earlier edition [8] lowered the tabulated upper bound from 18 to 16 by excluding a code of size 17. We formally verify both bounds in Lean 4 using native_decide for the exhaustive upper bound. The kernel checks the construction. The upper bound additionally relies on the compiler, native toolchain and runtime. Two C++ searches and a separate C search agree.
 
 ## 1. Problem and prior bounds
 
@@ -12,7 +12,7 @@ Let *D*(*x*, *y*) be the least number of single-bit insertions, deletions and su
 
 > **Theorem 1 (computer-assisted).** For unit-cost Levenshtein distance, E₂(12, 5) = 16.
 
-Houghten, Ashlock and Lenarz studied optimal edit-metric codes [1]. Houghten’s table [2] dates the lower bound of 16 to August 2005 and the upper bound of 18 to August 2006. Yeung’s table [3] carries forward the same interval. Houghten’s sequence A230381 [4] lists E₂(*n*, 5) through *n* = 11. Theorem 1 gives the next term. The contribution relative to these tables is the upper bound.
+Houghten, Ashlock and Lenarz studied optimal edit-metric codes [1]. Houghten’s table [2] dates the lower bound of 16 to August 2005 and the upper bound of 18 to August 2006. The cited edition of Yeung’s table [3] carried forward the same interval. The cited record of A230381 [4] listed E₂(*n*, 5) through *n* = 11. Theorem 1 gives the next term. The contribution relative to these tables is the upper bound.
 
 ## 2. A construction attaining the bound
 
@@ -60,11 +60,11 @@ HasClique(P, r)
     return false
 ```
 
-Here *N*(*v*) is the open neighborhood of *v*. To form one color, scan the uncolored vertices in increasing rank and accept each vertex with no neighbor already in this color. The selected vertices form an independent set. The two searches use different branch orders (§8). Both set aside the first *r* − 1 colors, or all colors if fewer exist, only when forming *L*. Those vertices remain in *P* for recursion. Lemma 2 and induction on *r* prove the decision test.
+Here *N*(*v*) is the open neighborhood of *v*. To form one color, scan the uncolored vertices in increasing rank and accept each vertex with no neighbor already in this color. The selected vertices form an independent set. The two searches use different branch orders (§8). Both set aside the first *r* − 1 colors, or all colors if fewer exist, only when forming *L*. Those vertices remain in *P* for recursion. Lemma 2 and induction on *r* prove the decision test. See [6] for related coloring bounds.
 
 ---
 
-## 5. Prefix enumeration and proof of the upper bound
+## 5. Prefix enumeration and computational upper bound
 
 The first program computes distance by the Wagner-Fischer recurrence [7]. For prefixes of positive lengths *i* and *j*, take the minimum of three costs. Deletion and insertion add one to the entries for (*i* − 1, *j*) and (*i*, *j* − 1). Alignment adds the mismatch indicator to the entry for (*i* − 1, *j* − 1). Distance to the empty word is the other length.
 
@@ -97,7 +97,7 @@ Here *P* tracks available neighbors in P₀, while *Q* contains **every** common
 
 Column four tests whether |*Q*| ≥ 17 − *k*. Column five requires a clique of that size. Each labeled set counts once even if it admits several completions. The size-12 row follows from termination without an abort. Its completion test is never run.
 
-**Conclusion of the proof.** A first class of size 12 or larger would follow the unique branch just described to depth 12 and trigger the abort. No such class exists. None of the other sizes extends to 17. Together with Table 1 this proves Theorem 1. The size-11 row and cancellation also recover E₂(11, 5) = 11 [2].
+**Prefix result.** A first class of size 12 or larger would reach depth 12 and trigger the abort. None did, and no smaller majority class extended to 17. This computational argument corroborates the Lean proof in §10. The size-11 row and cancellation also recover E₂(11, 5) = 11 [2].
 
 ---
 
@@ -170,7 +170,7 @@ With stride 1 and offset 0, workers draw consecutive indices from an atomic coun
 | macOS, Apple Clang 16 | 1,047.16 | 760.34 |
 | Debian 12, GCC 12.2.0 | 839.82 | 922.73 |
 
-Run from the archive root with Python 3 and a C++17 compiler. Disable core dumps for the two abort tests. The last command uses Lean 4.31.0 for the fixed-nine case.
+Run from the archive root with Python 3 and a C++17 compiler. Disable core dumps for the two abort tests. The last command checks the earlier fixed-nine case. Section 11 gives the full Lean command.
 
 ```
 ulimit -c 0
@@ -202,7 +202,7 @@ On **5,822,777** such groups the two routines agreed with all 23,291,108 individ
 
 **Other controls.** Uncolored enumeration recovers maxima 4, 5 and 8 at lengths 8, 9 and 10 [2]. Eight synthetic graphs have 24 active vertices per half, with positive and negative cases for every split from 9 + 8 to 12 + 5. Tests with one and six threads give 28 comparisons to direct enumeration. Two more single-thread tests require the prefix abort signal and diagnostic for 12 + 5. Six small fixtures exercise both recursions.
 
-**Separate C search.** Reversal and complementation can send a largest first- or last-bit class to the class starting with zero. If its size is *k*, each last-bit class has size at most *k*. With these limits the C search found no completion for *k* = 9, 10 or 11 and no first class of size 12. The revised C verifier validates inputs and compares the completed and scheduled job counts. A full rerun with eight workers matched every count in the original four rows. All three programs rely on Lemma 2 and could share a logical error.
+**Separate C search.** Reversal and complementation can send a largest first- or last-bit class to the class starting with zero. If its size is *k*, each last-bit class has size at most *k*. With these limits the C search found no completion for *k* = 9, 10 or 11 and no first class of size 12. The revised C verifier validates inputs and compares the completed and scheduled job counts. A full rerun with eight workers matched every count in the original four rows. All three programs rely on Lemma 2. The Lean proof in §10 checks the rule separately.
 
 ### Replaying the positive control, direct comparison and separate C search from the archive root
 
@@ -217,18 +217,83 @@ cc -O3 -pthread -DN=12 verification/indep12.c -o indep12
 
 ---
 
-## 10. Formal scope and reproducibility record
+## 10. Formal verification of both bounds
 
-**Lean.** The predicate *valid* requires a list of distinct 12-bit words with no edit path of length less than five between distinct entries. Lean verifies the construction, metric lemmas, symmetries, majority and abstract branching rules. For the first nine words of Table 1 in row order, the result in Edit12.Example is
+The theorem **Edit12.binary_edit_12_5** in formal/lean/Exact.lean quantifies over arbitrary codes. It assumes no fixed words and no prescribed split. The following definitions from Lower.lean and Reduction.lean specify what the theorem counts.
 
 ```
-theorem fixed_nine_bound (s : List Word) (hs : valid s)
-    (includes : ∀ x ∈ code.take 9, x ∈ s) : s.length ≤ 16
+abbrev Word := List Bool
+inductive Edit : Word → Word → Prop
+  | del (a : Bool) (x : Word) : Edit (a :: x) x
+  | ins (a : Bool) (x : Word) : Edit x (a :: x)
+  | sub (a b : Bool) (x : Word) : a ≠ b → Edit (a :: x) (b :: x)
+  | keep (a : Bool) {x y : Word} : Edit x y → Edit (a :: x) (a :: y)
+inductive Path : Word → Word → Nat → Prop
+  | nil (x : Word) : Path x x 0
+  | cons {x y z : Word} {n : Nat} : Edit x y → Path y z n → Path x z (n + 1)
 ```
 
-Seven independent sets cover 53 candidates. Short edit paths exclude every other additional word. The verifier replays five modules and checks the named theorems’ axiom lists against propext, Classical.choice and Quot.sound. The proofs use neither admitted steps nor native evaluation. The general theorem *upper_of_tree* still requires a complete refutation tree. No such tree is supplied.
+Each step costs one. The *keep* constructor places an edit after an unchanged bit and can be applied repeatedly. It adds no step to the path. An intermediate word may have any length. The predicate *Clique* requires compatibility for every pair of distinct entries.
 
-**Archive.** The [GitHub release v1.0.2](https://github.com/kter1/binary-edit-12-5/releases/tag/v1.0.2) includes **binary-edit-12-5-1.0.2.zip**, which contains the code, logs and replay instructions in verification/README.md. Below are the computation commit and six SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls).
+```
+def compatible (x y : Word) : Prop := ∀ n, Path x y n → 5 ≤ n
+def valid (s : List Word) : Prop :=
+  s.Nodup ∧ (∀ x ∈ s, x.length = 12) ∧ Clique compatible s
+```
+
+### Theorem statement in the Edit12 namespace
+
+```
+theorem binary_edit_12_5 :
+    (∃ s : List Word, valid s ∧ s.length = 16) ∧
+      ∀ s : List Word, valid s → s.length ≤ 16
+```
+
+**Lower bound.** The kernel checks the displayed construction against code16.txt and evaluates the required distance comparisons. The lemma *score_le_path* bounds the length of every edit path from below. The release checks compare all 16 entries of Table 1 with the same text file.
+
+**Upper bound.** Complementation lets us require nine zero-ending words. With *m* of these still needed, the Lean search sets aside up to *m* − 1 independent sets in a copy of that class. If the copy is empty the quota is impossible. Otherwise Lemma 2 supplies the pivots. Taking a pivot restricts the pool to its neighbors and decreases both requirements. Skipping it deletes only that pivot. When the quota reaches zero, the same rule applies to the entire pool, including any further zero-ending words. Induction proves that a successful check refutes the state.
+
+**Coverage.** The initial pivots are partitioned by rank modulo 256. Every part tests its own pivots and still removes all earlier pivots in order. Lean proves that success for every residue implies success for the unsplit search. Neither worker counts nor log totals enter the theorem.
+
+---
+
+## 11. Checking the computation
+
+**Graph inputs.** Lean checks the supplied vertex order and conflict masks. Every 12-bit word must occur, and words ending in zero must map into the designated half. It constructs paths of at most two edits. A shared endpoint certifies a conflict by §2. The row check and its soundness proof ensure that taking a pivot preserves every compatible neighbor and that a color cannot contain two compatible words. No correctness assumption about the mask generator is needed.
+
+**Limits.** Each pivot loop has fuel for 4,096 iterations. An unresolved branching mask at exhaustion returns failure. A separate limit of 2,048 steps per color merely ends that color early. A smaller independent set still satisfies Lemma 2.
+
+### Recompute from a fresh extraction with Lean 4.31.0 and Python 3
+
+```
+python3 -B formal/audit.py
+sh formal/verify.sh 6
+```
+
+The ZIP contains no compiled modules or native libraries. The first command inspects the sources and recorded results in formal/search.log and formal/verification.log. The second builds the Lean code and runs all computations. It refuses an existing work directory by default. The optional flag **--resume** permits reuse of completed parts in a trusted working copy after fingerprint checks. The assembly imports all 256 parts and uses each numbered theorem. A separate check in formal/checks/Claim.lean expands the validity conditions and applies the result.
+
+### Table 6. Wall times for the six-worker Lean search on one computer
+
+| Measurement | Value | Source |
+|---|---:|---:|
+| All 256 parts | 7 h 58 min 46 s | search.log |
+| Shortest part | 141.7 s | search.log |
+| Median part | 548.7 s | search.log |
+| Longest part | 3,535.4 s | search.log |
+
+The original search used an Apple M2 with 16 GiB of RAM on macOS. The same installation reports macOS 26.6.2 and Clang 22.1.4 through leanc. The build compiles generated C at -O3. Peak memory was not recorded. Per-part times overlap because workers run concurrently.
+
+**Trust assumptions.** The final theorem depends on propext, Classical.choice and Quot.sound, plus 258 compiler-generated axioms [9]. Two native_decide calls check the input data and 256 check search parts. This trusts the Lean compiler, native toolchain and runtime. We scanned all 271 Lean files under formal/ (270 module sources plus the separate check in Claim.lean) and found no implemented_by, extern or unsafe declarations. This scan excludes the installed toolchain and standard library.
+
+**Replay.** The full axiom list is in formal/verification.log, lines 289 to 549. The toolchain’s leanchecker replayed all 270 modules, then the theorem with its imports in a fresh environment. Both replays retained the native axioms. Neither reran the search. A clean build repeats the computations from source.
+
+---
+
+## 12. Archive and provenance
+
+**Additional check.** On the same Mac we recompiled the generated C for Engine and Jobs with Apple Clang 16 at -O2. Parts 000, 128 and 255 passed fresh evaluation. This sample shares the Lean compiler and runtime with the full run. See formal/sample_macos.log.
+
+**Archive.** The companion file **binary-edit-12-5-2.0.0.zip** includes the paper, proofs, inputs, programs and logs. See [github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5) and the [Zenodo version history](https://doi.org/10.5281/zenodo.25214975). Below are the original computation commit and eight SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls, Lean search, Lean assembly).
 
 ```
 bc0a60ae7c444757f0a8aacf7cc976acf2fa219a
@@ -238,9 +303,11 @@ b009c92fdd3a2a50bd3273065e2371e669ca01c9be0d86dfe1050ad0d8968615
 5f77cedb1ce21081241fc5ce9a2c57fbadc2daf354bd9b17457a87b297137c5b
 8b51904fd65cade8351139e90e9582008be746ed36df1c9f82f37409ba9ea83c
 a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
+954b4b2eb44846ce6a49706de565c9510f4a9160fb3209cc78b959d46c12b75a
+df99de35f96289fe1de4ae49fed6015fab3c93e750e13b7a724269ff2265d013
 ```
 
-**Disclosure.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, implementation, formalization, testing and writing. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
+**Disclosure.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, testing and writing. Codex implemented the Lean search, developed the proof and ran the checks. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
 
 ## References
 
@@ -257,3 +324,7 @@ a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
 [6] E. Tomita and T. Seki. An efficient branch-and-bound algorithm for finding a maximum clique. *DMTCS 2003*, LNCS 2731, 278-289 (2003).
 
 [7] R. A. Wagner and M. J. Fischer. The string-to-string correction problem. *Journal of the ACM* 21(1), 168-173 (1974). [doi:10.1145/321796.321811](https://doi.org/10.1145/321796.321811)
+
+[8] kter1. A sharp bound for binary length-12 codes correcting two edits. Version 1.0.2, Zenodo (2026). [doi:10.5281/zenodo.25214976](https://doi.org/10.5281/zenodo.25214976)
+
+[9] Lean Language Reference. Axioms and the native_decide tactic. [lean-lang.org/doc/reference/latest/Axioms/](https://lean-lang.org/doc/reference/latest/Axioms/), accessed 15 December 2026.
