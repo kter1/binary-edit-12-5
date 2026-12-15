@@ -1,0 +1,155 @@
+name: Binary edit v2.0.0 on Linux x86-64
+on:
+  push:
+    branches: [codex/verify-binary-linux-x64]
+
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  REV: 2fc7e075e3fb403025940d7f5a73736f32a5ffd2
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - &sources
+        name: Check out the exact published commit and verify all 350 files
+        run: |
+          uname -sm
+          test "$(uname -m)" = x86_64
+          nproc
+          git init -q v2
+          cd v2
+          git fetch -q --depth=1 https://github.com/kter1/binary-edit-12-5.git "$REV"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$REV"
+          git log -1 --format=%H
+          test "$(wc -l < SHA256SUMS)" -eq 350
+          sha256sum --check --strict --quiet SHA256SUMS
+          echo 'PASS 350 checksums'
+      - &toolchain
+        name: Install the pinned Linux Lean toolchain
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 4 https://github.com/leanprover/lean4/releases/download/v4.31.0/lean-4.31.0-linux.tar.zst -o lean.tar.zst
+          echo '07a633cc8d9151cbc08825ea4cdda50d4b02a2c9cb852c0131b13046f49cad7f  lean.tar.zst' | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.31.0-linux/bin" >> "$GITHUB_PATH"
+          lean-4.31.0-linux/bin/lean --version
+      - name: Recompute both graph checks and test compilation
+        run: |
+          cd v2
+          python3 -B check.py 16 < code16.txt
+          python3 -B formal/audit.py
+          python3 -B formal/run.py --prepare-only
+          sh formal/table
+          git diff --exit-code
+  cpp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - *sources
+      - name: Rebuild and run the full prefix and suffix searches
+        run: |
+          cd v2
+          ulimit -c 0
+          CXX=g++ python3 -Bu reproduce.py --full --threads 4 | tee ../cpp.log
+          grep -Fx 'PASS fresh prefix and suffix searches both exclude 17' ../cpp.log
+  c:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - *sources
+      - name: Rebuild the separate C implementation and run all class sizes
+        run: |
+          cd v2
+          gcc --version
+          gcc -O3 -pthread -DN=12 verification/indep12.c -o ../indep12
+          ../indep12 selftest
+          ../indep12 check < code16.txt
+          ../indep12 run 17 4 2>&1 | tee ../c.log
+          grep -Fx 'RESULT: no code of size 17 (all class sizes covered)' ../c.log
+          grep -F 'no 12-clique' ../c.log
+          python3 - <<'PY'
+          import pathlib
+          def counts(name):
+              rows = [line.rsplit('  ',1)[0] for line in pathlib.Path(name).read_text().splitlines() if line.startswith('T=')]
+              assert len(rows)==4, rows
+              return rows
+          assert counts('../c.log') == counts('verification/run17-1.0.1.log')
+          print('PASS four C count rows match the archived search')
+          PY
+  shards:
+    needs: inputs
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - *sources
+      - *toolchain
+      - name: Recompute the assigned Lean modules with the release prover
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          cd v2/formal
+          ulimit -c 0
+          python3 -u - <<'PY'
+          import os, re, sys, runpy, concurrent.futures
+          from pathlib import Path
+          # Historical timings affect scheduling only. Every part must be proved again.
+          jobs = [(float(t), int(i)) for i,t in re.findall(r'Shard(\d+) passed in ([0-9.]+)s', Path('search.log').read_text())]
+          assert sorted(i for t,i in jobs) == list(range(256))
+          groups, loads = [[] for _ in range(16)], [0.0]*16
+          for cost, i in sorted(jobs, reverse=True):
+              g = min(range(16), key=loads.__getitem__)
+              groups[g].append(i)
+              loads[g] += cost
+          batch = groups[int(os.environ['GROUP'])]
+          print('Assigned', batch)
+          assert not Path('work').exists()
+          sys.argv = ['run.py','--prepare-only']
+          worker = runpy.run_path('run.py')
+          worker['opts'].prepare_only = False
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              list(pool.map(worker['prove'], batch))
+          assert sorted(int(p.stem[5:]) for p in worker['BUILD'].glob('Shard*.ok')) == sorted(batch)
+          print('PASS fresh Lean parts', len(batch))
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-parts-${{ matrix.group }}
+          path: v2/formal/work/Shard*
+          if-no-files-found: error
+          retention-days: 7
+  theorem:
+    needs: shards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *sources
+      - *toolchain
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: lean-parts-*
+          path: v2/formal/work
+          merge-multiple: true
+      - name: Validate fingerprints, recompute inputs, assemble and replay
+        run: |
+          cd v2
+          test "$(find formal/work -name 'Shard*.ok' | wc -l)" -eq 256
+          test "$(find formal/work -name 'Shard*.olean' | wc -l)" -eq 256
+          sh formal/verify.sh 4 --resume 2>&1 | tee ../assembly.log
+          test "$(grep -c 'Shard[0-9][0-9][0-9] cached' ../assembly.log)" -eq 256
+          grep -Fx 'PASS Edit12.binary_edit_12_5, full maximum 16, using native_decide' ../assembly.log
+          git diff --exit-code
+          sha256sum --check --strict --quiet SHA256SUMS
+          echo 'Replayed 270 modules with the 258 fresh native results retained.'
