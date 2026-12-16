@@ -22,6 +22,7 @@ verification/branch_order.cpp
 verification/test_pruning.py verification/check_extra.py verification/controls.log
 verification/prefix16.log verification/prefix16-witness.txt
 verification/README.md verification/check_logs.py verification/indep12.c
+verification/linux-run.txt verification/linux-parts.tsv
 verification/linux.log verification/rc1-SHA256SUMS verification/run17.log
 verification/run17-1.0.1.log verification/test_indep12.py
 formal/README.md

@@ -2,6 +2,16 @@
 
 The theorem [Edit12.binary_edit_12_5](lean/Exact.lean) establishes the existence of a 16-word code and the universal upper bound 16. The upper bound applies to every list of distinct binary words of length 12 satisfying the edit-distance condition. [Claim.lean](checks/Claim.lean) applies the theorem to an explicit spelling of these conditions.
 
+## Linux x86-64 rerun
+
+The project repeated the full proof on Ubuntu 24.04 with Lean 4.31.0. Each job in the [workflow](https://github.com/kter1/binary-edit-12-5/blob/ca738e7df9a7c4e391ee9f493ea518f05e0409d2/.github/workflows/linux-x64.yml) checked out [v2.0.0](https://github.com/kter1/binary-edit-12-5/tree/2fc7e075e3fb403025940d7f5a73736f32a5ffd2) and verified the 350 checksums in that release.
+
+Sixteen groups of workers recomputed all 256 search parts from scratch. The original timings only determined how the work was divided. The [timing table](../verification/linux-parts.tsv) lists each part, elapsed seconds, group and GitHub job ID.
+
+The [run record](../verification/linux-run.txt) includes the assembly results. The assembly job checked the new modules’ fingerprints, repeated both input checks, verified the explicit theorem statement and replayed 270 modules. Replay retains the 258 native results as axioms.
+
+The [C and C++ searches](../verification/README.md#linux-x86-64-rerun) also reproduced the bound. All 20 jobs passed. Independent replication by another group remains open.
+
 ## Computational environment
 
 The original job ran on one Apple M2 Mac with 16 GiB of installed RAM. At the time of the follow-up checks the host reported macOS 26.6.2 and the pinned Lean 4.31.0 toolchain reported Clang 22.1.4 through leanc. The build scripts compile generated C at -O3. No peak resident memory measurement is available for the full search.

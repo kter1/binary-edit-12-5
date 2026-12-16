@@ -1,0 +1,101 @@
+E₂(12,5) = 16
+Project-run reproduction on GitHub Actions
+
+https://github.com/kter1/binary-edit-12-5/actions/runs/49671544039
+Workflow commit ca738e7df9a7c4e391ee9f493ea518f05e0409d2
+Tested commit   2fc7e075e3fb403025940d7f5a73736f32a5ffd2
+Platform        Ubuntu 24.04, Linux x86_64
+Lean            4.31.0, x86_64-unknown-linux-gnu
+Start           2026-12-15T23:13:38Z
+Finish          2026-12-16T00:50:19Z
+Conclusion      success
+
+All 20 jobs checked the same release commit and all 350 file hashes.
+The 18 Lean jobs also checked the digest of the Linux Lean archive.
+The first job audits archived logs. The separate assembly job checks
+the new modules. See linux-parts.tsv for the 256 fresh timings.
+
+Selected lines from the job logs follow. Timestamps were removed.
+
+===== inputs =====
+https://github.com/kter1/binary-edit-12-5/actions/runs/49671544039/job/152996706682
+2026-12-15T23:13:41Z to 2026-12-15T23:14:13Z
+PASS 350 checksums
+PASS: 16 words, 120 pairs at distance >= 5
+PASS 271 Lean files, no implemented_by, extern, unsafe or admitted steps found by scan
+PASS 2 input checks, 256 numbered computations and 256 assembly steps
+PASS recorded theorem inventory, 3 standard and 258 native axioms, 270 replays
+
+===== theorem =====
+https://github.com/kter1/binary-edit-12-5/actions/runs/49671544039/job/153012874436
+2026-12-15T23:40:56Z to 2026-12-15T23:43:01Z
+256 fresh modules loaded, all IDs from 000 to 255
+270 distinct modules replayed
+PASS 350 checksums
+PASS 271 Lean files, no implemented_by, extern, unsafe or admitted steps found by scan
+PASS 2 input checks, 256 numbered computations and 256 assembly steps
+PASS final axiom inventory, 3 standard and 258 native_decide
+PASS explicit statement for all binary words and paths
+PASS replay of 270 modules with the native_decide axioms retained
+PASS Edit12.binary_edit_12_5, full maximum 16, using native_decide
+Replayed 270 modules with the 258 fresh native results retained.
+
+===== c =====
+https://github.com/kter1/binary-edit-12-5/actions/runs/49671544039/job/152996707252
+2026-12-15T23:13:41Z to 2026-12-16T00:50:18Z
+PASS 350 checksums
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+T=17 a=9 b=8: first-0 cliques=2154217740  sum|Q|=71798616772  |Q|>=b:2133880827  cap-feasible:1995867003  completions=0  nodesA=15569108457 nodesB=2027868849  jobs=1691  4410.6s
+T=17 a=10 b=7: first-0 cliques=9619828  sum|Q|=159214011  |Q|>=b:8524536  cap-feasible:7807659  completions=0  nodesA=3211523368 nodesB=7814384  jobs=1662  801.0s
+T=17 a=11 b=6: first-0 cliques=7064  sum|Q|=55404  |Q|>=b:4137  cap-feasible:4100  completions=0  nodesA=1065533155 nodesB=4100  jobs=1629  376.2s
+T=17 a=12 b=5: first-0 cliques=0  sum|Q|=0  |Q|>=b:0  cap-feasible:0  completions=0  nodesA=416412960 nodesB=0  jobs=1595  191.5s
+no 12-clique among first-0 words, so no larger first-0 class exists
+RESULT: no code of size 17 (all class sizes covered)
+PASS four C count rows match the archived search
+
+===== cpp =====
+https://github.com/kter1/binary-edit-12-5/actions/runs/49671544039/job/152996707307
+2026-12-15T23:13:41Z to 2026-12-15T23:53:57Z
+PASS 350 checksums
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+PASS: 16 words, 120 pairs at distance >= 5
+PASS all four prefix rows, suffix totals, jobs and roots match the reference
+PASS rejected damaged size-10 and size-11 summaries
+PASS 9+8 positive, nine-word groups 1
+PASS 9+8 negative, nine-word groups 8
+PASS 10+7 positive, nine-word groups 13
+PASS 10+7 negative, nine-word groups 26
+PASS 11+6 positive, nine-word groups 151
+PASS 11+6 negative, nine-word groups 94
+PASS prefix safety abort 12+5 positive
+PASS 12+5 positive, nine-word groups 831
+PASS prefix safety abort 12+5 negative
+PASS 12+5 negative, nine-word groups 242
+PASS 28 synthetic runs against plain enumeration
+PASS 8386560 pairs, 3339585 conflicts, 5046975 compatible
+PASS both searches on 3 positive and 3 negative synthetic cases
+PASS fresh prefix and suffix searches both exclude 17
+k 9 target 17 stride 1 off 0 first sets 2154217740 eligible 2133880827 pool total 71798616772 completed 0
+k 10 target 17 stride 1 off 0 first sets 9619828 eligible 8524536 pool total 159214011 completed 0
+k 11 target 17 stride 1 off 0 first sets 7064 eligible 4137 pool total 55404 completed 0
+k 12 target 17 stride 1 off 0 first sets 0 eligible 0 pool total 0 completed 0
+target 17 stride 1 off 0 groups 2154217740 pool 71798616772 hits 0 seconds 1151.471
+
+Artifact digests recorded at completion
+group  job_id        sha256
+    0  152997068814  1d3660d8ecdd0ad3165ba1e93643179d037ccd43b16ad7ef13962f5737a190ce
+    1  152997069031  1c40e736a98e63735baae919e3e4cce121b7ebe708c8e5d4eb7f183e88aaa182
+    2  152997068748  1c65c81d1f8c12300c05e059344c634622b04457fa80a851567ec59c025136a9
+    3  152997068851  d715355f823b189d4cfdaeb49fd7f1ad669335dd232ddec6a00593536c5a25ba
+    4  152997068833  298e3bdb52978df91290e106e481b5fd3d3abedbcf7985c02154bf9e00af1472
+    5  152997068777  a56209a150319a389c01d3fbd541de5559e5e9783e7a6d5f9081ab41520095ce
+    6  152997068872  b0eeffcf237aad4bb34eab0d5f7757df77b21de0ffddebbc19f596ebdf52a9c1
+    7  152997068847  4eb98517b122c7f70b7f888e285cb5c69b1d9c0a31a933480245318a332b14ac
+    8  152997068811  780b53103bd3fb67a2abe08c227effca619ceec2ec8112b5f4abd70eec334449
+    9  152997068789  b4fdd29c2119c385825873bb9a12b050f81b57ab8314cf72d4f0a7ba3747ab61
+   10  152997068834  3459155cabbd7a8095a0e9c3186d58d9262374e7f451ea0d63e97a992401f7b4
+   11  152997068853  5930f83b166dbde98ce16835bfc9c92505aa5533c94837776c259db7d7c57e51
+   12  152997068786  a3712b228491b84aebe2243848d53c1c989b9cbcc9dda169704a79e89ca27a94
+   13  152997069064  fd3df878d3586dd459c866ca3f30b223740a8fb36913201e87ee1458fb90591b
+   14  152997068866  1c69bfe08edba247ed88bbb15267cc838131a9587b52f477311438ce0993b35e
+   15  152997068860  dbcfe8a141d315f42e5e53999d73a40be4202034e20c1f953400eab4e022f1f4

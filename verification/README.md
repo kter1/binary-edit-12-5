@@ -4,7 +4,21 @@ Section 8 and Table 4 compare the two C++ searches across operating systems. The
 
 **First runs.** After each of the original [prefix](../logs/prefix.txt) and [suffix](../logs/suffix.txt) searches printed its final counts, the shell wrapper failed while assigning a read-only variable. A [clean rerun](../logs/reproduction.txt) bypassed the wrapper. Both solvers exited successfully and reproduced those counts.
 
-## Identify the inputs
+## Linux x86-64 rerun
+
+On 15–16 December 2026 (UTC), the project reran [v2.0.0](https://github.com/kter1/binary-edit-12-5/tree/2fc7e075e3fb403025940d7f5a73736f32a5ffd2) on Ubuntu 24.04 x86-64 using GitHub Actions. This used different hardware from the original Mac. All 20 jobs passed.
+
+The [run record](linux-run.txt) preserves the tested commit, selected log excerpts, counts and artifact hashes. The [timing table](linux-parts.tsv) lists all 256 Lean search parts. Both files are included here so readers can inspect the evidence after the [original job logs](https://github.com/kter1/binary-edit-12-5/actions/runs/49671544039) expire.
+
+| Check | Result |
+| --- | --- |
+| C++ prefix and suffix searches | Each counted 2,154,217,740 nine-word groups and a total pool size of 71,798,616,772. Neither found a 17-word code. |
+| Separate C search | All counts for class sizes 9 through 12 matched the [archived C run](run17-1.0.1.log). No class yielded a completion. |
+| [Lean proof](../formal/STATUS.md#linux-x86-64-rerun) | Lean recomputed both input checks and all 256 search parts. All passed. |
+
+The C and C++ jobs used GCC 13.3.0 and four threads per search. The [workflow](https://github.com/kter1/binary-edit-12-5/blob/ca738e7df9a7c4e391ee9f493ea518f05e0409d2/.github/workflows/linux-x64.yml) records the build commands and the checks against the archived counts.
+
+## Original Mac and Linux VM inputs
 
 The [macOS log](../logs/release.txt) records Apple Clang 16 on arm64. The [Linux log](linux.log) records GCC 12.2.0 and Python 3.12.16 in a Debian 12 container on an arm64 Linux VM on the same Mac. Each search used six threads. Search times in Table 4 exclude graph construction. The Linux harness took 1,781 seconds including compilation and controls.
 
