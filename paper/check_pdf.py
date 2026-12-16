@@ -77,7 +77,9 @@ def check():
             links.add(str(a['/A']['/URI']))
         require('https://doi.org/'+doi in links, f'DOI link on page {i+1}')
         if i==0:
-            require({repo,repo+'/issues'} <= links, 'repository and contact links')
+            require(repo in links, 'repository link')
+        require(repo+'/issues' not in links and 'GitHub Issues' not in line,
+                f'no issue tracker invitation on page {i+1}')
         uris.update(links)
     require(uris==set(re.findall(r'\]\((https?://[^)]+)\)',manuscript)),'PDF destinations')
     print(f'PASS 9 pages, selected commands, 8 log digests and {len(uris)} link destinations')

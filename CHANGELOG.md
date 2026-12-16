@@ -2,7 +2,8 @@
 
 ## 2.0.1 · Presentation and metadata only
 
-- Moved E₂(12,5) = 16 and the version DOI to the front of the paper. Added a reading guide, citation and contact details, and clarified the trust assumptions and provenance.
+- Added E₂(12,5) = 16 to the subtitle and abstract, included the DOI in each footer, and clarified the proof guide, trust assumptions and provenance.
+- On 16 December 2026, removed the contact invitation from page 1. The corrected PDF, release ZIP and checksums supersede the original attachments. The original Git tag is unchanged.
 - The theorem, Lean sources, search programs and all original logs are unchanged from 2.0.0. All log digests are identical.
 
 ## 2.0.0 · Formal verification in Lean 4

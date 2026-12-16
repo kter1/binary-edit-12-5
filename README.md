@@ -6,7 +6,7 @@ Five is the minimum Levenshtein distance needed to correct any combination of up
 
 [Houghten’s table](https://www.cosc.brocku.ca/~shoughten/binaryedit.html) gave bounds of 16 to 18. A [16-word code](code16.txt) attains the lower bound. [Version 1.0.2](https://doi.org/10.5281/zenodo.25214976) ruled out 17 by exhaustive search. [Version 2.0.0](https://doi.org/10.5281/zenodo.25242112) added the Lean proof. **Version 2.0.1 updates presentation and metadata only.**
 
-[Paper](https://github.com/kter1/binary-edit-12-5/blob/v2.0.1/output/pdf/binary-edit-12-5.pdf) · [Theorem](https://github.com/kter1/binary-edit-12-5/blob/v2.0.1/formal/checks/Claim.lean) · [Source and data](https://github.com/kter1/binary-edit-12-5/releases/tag/v2.0.1)
+[Paper](output/pdf/binary-edit-12-5.pdf) · [Theorem](https://github.com/kter1/binary-edit-12-5/blob/v2.0.1/formal/checks/Claim.lean) · [Source and data](https://github.com/kter1/binary-edit-12-5/releases/tag/v2.0.1)
 
 ## Why 17 is impossible
 
@@ -31,4 +31,4 @@ The project reproduced the result in Lean, C and C++ on [Linux x86-64](https://g
 
 Cite this edition as [version 2.0.1, DOI 10.5281/zenodo.25265755](https://doi.org/10.5281/zenodo.25265755). The [concept DOI](https://doi.org/10.5281/zenodo.25214975) identifies all versions.
 
-This [AI-assisted work](https://github.com/kter1/binary-edit-12-5/blob/v2.0.1/paper/manuscript.md#12-archive-and-provenance) awaits independent replication. Historical priority remains unconfirmed.
+This [AI-assisted work](paper/manuscript.md#12-archive-and-provenance) awaits independent replication. Historical priority remains unconfirmed.

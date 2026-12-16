@@ -6,7 +6,7 @@
 
 Version 2.0.1  ·  [DOI 10.5281/zenodo.25265755](https://doi.org/10.5281/zenodo.25265755)  ·  2026-12-16  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-[github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5)  ·  [Report a replication or discrepancy on GitHub Issues](https://github.com/kter1/binary-edit-12-5/issues)
+[github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5)
 
 > **Abstract.** We prove E₂(12,5) = 16: the largest binary length-12 code with minimum Levenshtein distance at least five has 16 words. A code of size 16 was known. The contribution is the exclusion of 17. The Lean kernel checks the construction and the logic of the search. The upper bound also relies on the compiler, native toolchain and runtime for two input checks and 256 search computations using native_decide.
 
