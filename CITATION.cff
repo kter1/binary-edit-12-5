@@ -1,27 +1,31 @@
 cff-version: 1.2.0
-message: "Please cite the research note and identify the software version used for reproduction."
+message: "Cite the 2.0.1 research note with its version DOI 10.5281/zenodo.25265755. The concept DOI 10.5281/zenodo.25214975 identifies all versions."
 type: software
+doi: "10.5281/zenodo.25265755"
+date-released: "2026-12-16"
 repository-code: "https://github.com/kter1/binary-edit-12-5"
 title: "A sharp bound for binary length-12 codes correcting two edits"
 authors:
   - family-names: "kter1"
-version: "2.0.0"
+version: "2.0.1"
 license: MIT
-abstract: "Formal verification of E₂(12,5) = 16 in Lean 4 using native_decide. The construction is kernel checked. The unrestricted upper bound uses native_decide for 258 computations, relying on the compiler, native toolchain and runtime."
+abstract: "E₂(12,5) = 16. The Lean kernel checks the construction. The upper bound relies on the compiler, native toolchain and runtime for two input checks and 256 search computations using native_decide."
 keywords:
-  - coding theory
-  - Levenshtein distance
-  - error-correcting codes
-  - maximum clique
-  - Lean
+  - "edit codes"
+  - "Levenshtein distance"
+  - "E2(12,5)"
+  - "A230381"
+  - "Lean 4"
+  - "native_decide"
+  - "maximum clique"
 preferred-citation:
   type: report
-  doi: "10.5281/zenodo.25242112"
-  url: "https://doi.org/10.5281/zenodo.25242112"
+  doi: "10.5281/zenodo.25265755"
+  url: "https://doi.org/10.5281/zenodo.25265755"
   authors:
     - family-names: "kter1"
   title: "A sharp bound for binary length-12 codes correcting two edits"
-  version: "2.0.0"
+  version: "2.0.1"
   year: 2026
   license: CC-BY-4.0
   notes: "Research note and accompanying reproducibility archive. The full Lean proof uses native_decide."

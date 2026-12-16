@@ -9,4 +9,4 @@
 
 The license texts retain their own terms. Third-party tools, external publications, font software and third-party notices remain subject to their respective terms. These licenses apply to the original material to the extent it is protected.
 
-Suggested attribution for the note and accompanying evidence is “kter1, *A sharp bound for binary length-12 codes correcting two edits*, version 2.0.0 (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).” Link to the source when available and identify any changes. For the software, retain the copyright and permission notice in [MIT.txt](LICENSES/MIT.txt).
+Suggested attribution for the note and accompanying evidence is “kter1, *A sharp bound for binary length-12 codes correcting two edits*, version 2.0.1 (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).” Link to the source when available and identify any changes. For the software, retain the copyright and permission notice in [MIT.txt](LICENSES/MIT.txt).

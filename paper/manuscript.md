@@ -1,18 +1,24 @@
 # A sharp bound for binary length-12 codes correcting two edits
 
+**E₂(12,5) = 16**
+
 *kter1*
 
-Version 2.0.0  ·  [DOI 10.5281/zenodo.25242112](https://doi.org/10.5281/zenodo.25242112)  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Version 2.0.1  ·  [DOI 10.5281/zenodo.25265755](https://doi.org/10.5281/zenodo.25265755)  ·  2026-12-16  ·  © 2026 kter1  ·  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-> **Abstract.** The largest binary length-12 code with minimum Levenshtein distance at least five has 16 words. A construction of size 16 was known. The earlier edition [8] lowered the tabulated upper bound from 18 to 16 by excluding a code of size 17. We formally verify both bounds in Lean 4 using native_decide for the exhaustive upper bound. The kernel checks the construction. The upper bound additionally relies on the compiler, native toolchain and runtime. Two C++ searches and a separate C search agree.
+[github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5)  ·  [Report a replication or discrepancy on GitHub Issues](https://github.com/kter1/binary-edit-12-5/issues)
+
+> **Abstract.** We prove E₂(12,5) = 16: the largest binary length-12 code with minimum Levenshtein distance at least five has 16 words. A code of size 16 was known. The contribution is the exclusion of 17. The Lean kernel checks the construction and the logic of the search. The upper bound also relies on the compiler, native toolchain and runtime for two input checks and 256 search computations using native_decide.
 
 ## 1. Problem and prior bounds
 
 Let *D*(*x*, *y*) be the least number of single-bit insertions, deletions and substitutions taking *x* to *y*. Every edit costs one. Intermediate strings may have any length. Write E₂(*n*, *d*) for the largest cardinality of a set of binary words of length *n* at pairwise distance at least *d*.
 
-> **Theorem 1 (computer-assisted).** For unit-cost Levenshtein distance, E₂(12, 5) = 16.
+> **Theorem 1 (computer-assisted).** For unit-cost Levenshtein distance, E₂(12,5) = 16.
 
-Houghten, Ashlock and Lenarz studied optimal edit-metric codes [1]. Houghten’s table [2] dates the lower bound of 16 to August 2005 and the upper bound of 18 to August 2006. The cited edition of Yeung’s table [3] carried forward the same interval. The cited record of A230381 [4] listed E₂(*n*, 5) through *n* = 11. Theorem 1 gives the next term. The contribution relative to these tables is the upper bound.
+**Guide to the proof.** Sections 10 and 11 give the Lean proof of both bounds and its trust assumptions. Sections 3–9 describe separate C and C++ checks. All four searches use the same coloring bound.
+
+Houghten, Ashlock and Lenarz studied optimal edit codes [1]. Houghten’s table [2] dates the lower bound 16 to 2005 and the upper bound 18 to 2006. Yeung’s table [3] retained that interval. Version 1.0.2 of this paper [8] reported the exhaustive search that ruled out 17. Theorem 1 gives the next term after length 11 in the cited record of A230381 [4]. See also Yeung [10] on coding agents in coding theory.
 
 ## 2. A construction attaining the bound
 
@@ -27,7 +33,7 @@ Write B₂(*x*) for the set of strings reachable from *x* by at most two edits. 
 110001110011   110110010001   111000000000   111111111110
 ```
 
-The 9 + 7 pilot search produced this witness for the known bound. Direct enumeration of the 16 balls, allowing lengths 10 through 14, gives no intersection between distinct balls. A separate distance calculation gives 64, 35, 10, 8, 1 and 2 pairs at distances 5, 6, 7, 8, 9 and 11 respectively. These counts account for all 120 pairs.
+The 9 + 7 pilot search produced this witness. The 16 radius-two balls are disjoint. Among the 120 pairs, the counts at distances 5, 6, 7, 8, 9 and 11 are 64, 35, 10, 8, 1 and 2, respectively.
 
 ---
 
@@ -170,7 +176,7 @@ With stride 1 and offset 0, workers draw consecutive indices from an atomic coun
 | macOS, Apple Clang 16 | 1,047.16 | 760.34 |
 | Debian 12, GCC 12.2.0 | 839.82 | 922.73 |
 
-Run from the archive root with Python 3 and a C++17 compiler. Disable core dumps for the two abort tests. The last command checks the earlier fixed-nine case. Section 11 gives the full Lean command.
+Use Python 3 and a C++17 compiler at the archive root. Disable core dumps for the abort tests. The last command checks an earlier fixed-nine example in lean/. The full proof uses formal/ (§11).
 
 ```
 ulimit -c 0
@@ -217,7 +223,7 @@ cc -O3 -pthread -DN=12 verification/indep12.c -o indep12
 
 ---
 
-## 10. Formal verification of both bounds
+## 10. Both bounds in Lean 4 with native_decide
 
 The theorem **Edit12.binary_edit_12_5** in formal/lean/Exact.lean quantifies over arbitrary codes. It assumes no fixed words and no prescribed split. The following definitions from Lower.lean and Reduction.lean specify what the theorem counts.
 
@@ -257,7 +263,7 @@ theorem binary_edit_12_5 :
 
 ---
 
-## 11. Checking the computation
+## 11. Computation and trust assumptions
 
 **Graph inputs.** Lean checks the supplied vertex order and conflict masks. Every 12-bit word must occur, and words ending in zero must map into the designated half. It constructs paths of at most two edits. A shared endpoint certifies a conflict by §2. The row check and its soundness proof ensure that taking a pivot preserves every compatible neighbor and that a color cannot contain two compatible words. No correctness assumption about the mask generator is needed.
 
@@ -283,20 +289,21 @@ The ZIP contains no compiled modules or native libraries. The first command insp
 
 The original search used an Apple M2 with 16 GiB of RAM on macOS. The same installation reports macOS 26.6.2 and Clang 22.1.4 through leanc. The build compiles generated C at -O3. Peak memory was not recorded. Per-part times overlap because workers run concurrently.
 
-**Trust assumptions.** The final theorem depends on propext, Classical.choice and Quot.sound, plus 258 compiler-generated axioms [9]. Two native_decide calls check the input data and 256 check search parts. This trusts the Lean compiler, native toolchain and runtime. We scanned all 271 Lean files under formal/ (270 module sources plus the separate check in Claim.lean) and found no implemented_by, extern or unsafe declarations. This scan excludes the installed toolchain and standard library.
+**Trust assumptions.** The upper bound uses propext, Classical.choice and Quot.sound and 258 compiler-generated axioms [9]. Two native_decide calls check the inputs and 256 check search parts. This trusts the Lean compiler, native toolchain and runtime. The scan of 271 Lean files under formal/ found no implemented_by, extern or unsafe declarations. It excludes the toolchain and standard library.
 
-**Replay.** The full axiom list is in formal/verification.log, lines 289 to 549. The toolchain’s leanchecker replayed all 270 modules, then the theorem with its imports in a fresh environment. Both replays retained the native axioms. Neither reran the search. A clean build repeats the computations from source.
+**Replay.** The scan covers 270 modules plus the standalone statement check in Claim.lean. The toolchain’s leanchecker replayed the modules and then the theorem with its imports in a fresh environment. Both replays retain the native results as axioms. Only a fresh computation repeats the search. See formal/verification.log, lines 289–549.
 
 ---
 
 ## 12. Archive and provenance
 
-**Additional check.** On the same Mac we recompiled the generated C for Engine and Jobs with Apple Clang 16 at -O2. Parts 000, 128 and 255 passed fresh evaluation. This sample shares the Lean compiler and runtime with the full run. See formal/sample_macos.log.
+**Checks.** The Mac spot check rebuilt parts 000, 128 and 255 with Apple Clang 16 at -O2. A later [Linux x86-64 run](https://github.com/kter1/binary-edit-12-5/blob/main/verification/linux-run.txt) repeated all 256 parts and the C and C++ searches on separate hardware. Both runs were internal. On the unrestricted graph, Glasgow and MoMC reached their time limits without settling the bound (benchmark/results.txt).
 
-**Archive.** The companion file **binary-edit-12-5-2.0.0.zip** includes the paper, proofs, inputs, programs and logs. See [github.com/kter1/binary-edit-12-5](https://github.com/kter1/binary-edit-12-5), [release v2.0.0](https://github.com/kter1/binary-edit-12-5/releases/tag/v2.0.0) and the [Zenodo version history](https://doi.org/10.5281/zenodo.25214975). Below are the original computation commit and eight SHA-256 log digests in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls, Lean search, Lean assembly).
+**Archive.** [Release v2.0.1](https://github.com/kter1/binary-edit-12-5/releases/tag/v2.0.1) provides **binary-edit-12-5-2.0.1.zip**. The proof and original logs are unchanged from [v2.0.0](https://doi.org/10.5281/zenodo.25242112). The first line below identifies the v1.0.1 C rerun source. The second identifies the v2.0.0 Lean release. The eight SHA-256 digests follow in order (macOS C++, Linux C++, original C, revised C, full 9 + 7, supplementary controls, Lean search, Lean assembly).
 
 ```
 bc0a60ae7c444757f0a8aacf7cc976acf2fa219a
+2fc7e075e3fb403025940d7f5a73736f32a5ffd2
 9a45aa9ddedb0c84ccbad07df052c7b57b08ea00f672f329b1b6bacdc892a523
 b009c92fdd3a2a50bd3273065e2371e669ca01c9be0d86dfe1050ad0d8968615
 09e4255e69e00f53ee28a9924779e9c84c77610efe56ab74f1888c14bb40d83d
@@ -307,7 +314,7 @@ a889287a0a6e1f38106d3f672726b48e830a4d0b746eb8bd39da9b608e5a51fa
 df99de35f96289fe1de4ae49fed6015fab3c93e750e13b7a724269ff2265d013
 ```
 
-**Disclosure.** The author selected the problem and requested tests and critical review. ChatGPT and Codex assisted with algorithms, testing and writing. Codex implemented the Lean search, developed the proof and ran the checks. Claude wrote the separate C verifier and ran its original full search. Codex revised the driver and repeated that search. DeepSeek, Gemini and Muse provided feedback. All runs were internal to this project. Outside replication and priority remain unconfirmed.
+**AI assistance.** The author chose the problem and requested tests and critical review. ChatGPT and Codex helped with algorithms, testing and writing. Codex implemented the Lean search, developed the proof and ran the checks. Claude wrote the separate C verifier and ran its first full search. Codex revised the driver and repeated the full search. DeepSeek, Gemini and Muse provided feedback. External replication and priority remain unconfirmed.
 
 ## References
 
@@ -328,3 +335,5 @@ df99de35f96289fe1de4ae49fed6015fab3c93e750e13b7a724269ff2265d013
 [8] kter1. A sharp bound for binary length-12 codes correcting two edits. Version 1.0.2, Zenodo (2026). [doi:10.5281/zenodo.25214976](https://doi.org/10.5281/zenodo.25214976)
 
 [9] Lean Language Reference. Axioms and the native_decide tactic. [lean-lang.org/doc/reference/latest/Axioms/](https://lean-lang.org/doc/reference/latest/Axioms/), accessed 15 December 2026.
+
+[10] A. Yeung. Coding agents for coding theory (2026). [arXiv:2609.39081](https://arxiv.org/abs/2609.39081)

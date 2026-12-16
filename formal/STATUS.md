@@ -1,10 +1,10 @@
-# Full theorem verified in Lean 4 using native_decide
+# Lean 4 proof with compiler-assisted computation
 
 The theorem [Edit12.binary_edit_12_5](lean/Exact.lean) establishes the existence of a 16-word code and the universal upper bound 16. The upper bound applies to every list of distinct binary words of length 12 satisfying the edit-distance condition. [Claim.lean](checks/Claim.lean) applies the theorem to an explicit spelling of these conditions.
 
 ## Computational environment
 
-The complete job ran on one Apple M2 Mac with 16 GiB of installed RAM. At the time of the follow-up checks the host reported macOS 26.6.2 and the pinned Lean 4.31.0 toolchain reported Clang 22.1.4 through leanc. The build scripts compile generated C at -O3. No peak resident memory measurement is available for the full search.
+The original job ran on one Apple M2 Mac with 16 GiB of installed RAM. At the time of the follow-up checks the host reported macOS 26.6.2 and the pinned Lean 4.31.0 toolchain reported Clang 22.1.4 through leanc. The build scripts compile generated C at -O3. No peak resident memory measurement is available for the full search.
 
 The [search loop](lean/Engine.lean) and [partition loop](lean/Jobs.lean) have 4,096 iterations of fuel per invocation. The limit of 2,048 steps per independent set can leave more vertices to branch on. Exhausted branching fuel returns success only for an empty mask. A check with zero remaining vertices required returns false because the target has already been met.
 

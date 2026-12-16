@@ -1,5 +1,10 @@
 # Version history
 
+## 2.0.1 · Presentation and metadata only
+
+- Moved E₂(12,5) = 16 and the version DOI to the front of the paper. Added a reading guide, citation and contact details, and clarified the trust assumptions and provenance.
+- The theorem, Lean sources, search programs and all original logs are unchanged from 2.0.0. All log digests are identical.
+
 ## 2.0.0 · Formal verification in Lean 4
 
 - Proved [Edit12.binary_edit_12_5](formal/lean/Exact.lean) for every valid code, without fixing any words. Version 1.0.2 reported the same value and contained a partial formalization.

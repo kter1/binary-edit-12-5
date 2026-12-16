@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-NAME = 'binary-edit-12-5-2.0.0'
+NAME = 'binary-edit-12-5-2.0.1'
 FILES = """
 .gitattributes .gitignore CHANGELOG.md LICENSE.md LICENSES/CC-BY-4.0.txt LICENSES/MIT.txt
 CITATION.cff README.md audit.cpp check.py code16.txt crosscheck.cpp method.md
