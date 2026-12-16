@@ -27,7 +27,7 @@ To recompute the full theorem with Lean 4.31.0, Python 3 and a POSIX shell, run 
 
 [Proof record](formal/STATUS.md) · [C and C++ checks](verification/README.md) · [Third-party solver trials](benchmark/README.md) · [Licenses](LICENSE.md)
 
-The project reproduced the result in Lean, C and C++ on [Linux x86-64](https://github.com/kter1/binary-edit-12-5/blob/main/verification/linux-run.txt). Send replication reports or discrepancies via [GitHub Issues](https://github.com/kter1/binary-edit-12-5/issues).
+The project reproduced the result in Lean, C and C++ on [Linux x86-64](https://github.com/kter1/binary-edit-12-5/blob/main/verification/linux-run.txt).
 
 Cite this edition as [version 2.0.1, DOI 10.5281/zenodo.25265755](https://doi.org/10.5281/zenodo.25265755). The [concept DOI](https://doi.org/10.5281/zenodo.25214975) identifies all versions.
 
